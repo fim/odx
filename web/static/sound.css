@@ -1,0 +1,187 @@
+/* Library › Sound & unit: one inventory of what shapes the sound and what is stored (it replaced System and Manage),
+   with a sticky index that counts what each section holds and marks the ones that need a look (orphaned notes, a
+   group with a deleted member). */
+
+.inv-layout { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 28px; align-items: start; }
+.inv-sections { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.inv-sec { scroll-margin-top: 150px; }
+
+/* The index: section names left, a count right; amber where something needs attention. */
+.inv-index { position: sticky; top: 150px; }
+.inv-index ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-left: 1px solid var(--line); }
+.inv-index a {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 12px; margin-left: -1px;
+  border-left: 2px solid transparent; color: var(--text-2); text-decoration: none; font-size: 14px;
+}
+.inv-index a:hover { color: var(--text); border-left-color: var(--line-muted); }
+.inv-index .ix-n { font: 500 12px/1 var(--mono); color: var(--text-3); white-space: nowrap; }
+.inv-index a[data-attention="true"] .ix-n { color: var(--accent); font-family: var(--font); font-weight: 600; }
+.inv-jump { display: none; }
+
+.inv-head { margin-bottom: 14px; }
+.inv-head h2 { margin: 0; font-size: 20px; letter-spacing: -0.01em; }
+.inv-head .hint { margin: 4px 0 0; font-size: 14px; max-width: 64ch; }
+.inv-sub { margin: 20px 0 8px; font-size: 15px; }
+.inv-sub:first-of-type { margin-top: 4px; }
+.inv-subhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.inv-subhead .hint { margin: 0; font-size: 14px; }
+.inv-blind {
+  margin: 0 0 12px; padding: 10px 14px; border-radius: var(--r-md); background: var(--accent-bg); color: var(--text); font-size: 14px;
+}
+.inv-favs { margin: 0; color: var(--text-2); font-size: 14px; }
+
+/* Rows: the item, what is known about it, then its actions. */
+.rows { list-style: none; margin: 0; padding: 0; }
+.row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  padding: 12px 0; border-top: 1px solid var(--line-soft);
+}
+.rows > .row:first-child { border-top: 0; }
+.row-main { flex: 1 1 16rem; min-width: 0; }
+.row-name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.row-title { font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
+.row-meta { margin: 3px 0 0; font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
+.row-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.row-actions .sel.small { min-height: 32px; font-size: 13px; width: auto; max-width: 14rem; }
+.row-error { flex: 1 1 100%; margin: 4px 0 0; color: var(--danger); font-size: 13px; }
+.rows .empty { padding: 8px 0; color: var(--text-2); font-size: 14px; list-style: none; }
+.more { font-size: 18px; letter-spacing: 0.05em; min-width: 36px; }
+
+.fav {
+  font: inherit; font-size: 16px; line-height: 1; background: none; border: 0; padding: 4px; margin: -4px 0 -4px -4px;
+  cursor: pointer; color: var(--line-muted);
+}
+.fav[aria-pressed="true"] { color: var(--accent); }
+.fav:hover { color: var(--accent-hover); }
+
+/* Inline rename. */
+.rename { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; width: 100%; }
+.rename .inp { flex: 1 1 14rem; width: auto; min-height: 36px; }
+
+/* Group members editor: one column per side, in the side's colour. */
+.members { flex: 1 1 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 6px; }
+.mem-col { background: var(--raised); border-radius: var(--r-lg); padding: 12px; border-top: 2px solid var(--left); min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.mem-col.r { border-top-color: var(--right); }
+.mem-col h4 { margin: 0; font-size: 13px; color: var(--text-2); font-weight: 600; }
+.mem-col ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.mem-col li { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; }
+.mem-name { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; }
+.mem-actions { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+/* Add / import forms behind a disclosure. */
+.inv-add { margin-top: 14px; border-top: 1px solid var(--line-soft); padding-top: 12px; }
+.inv-add summary { cursor: pointer; color: var(--link); font-size: 14px; font-weight: 500; }
+.inv-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 12px; align-items: end; margin-top: 12px; }
+.inv-form .inp[type="file"] { padding: 9px 12px; }
+.inv-wide { grid-column: 1 / -1; margin: 0; font-size: 13px; }
+
+/* Data and gateway: label, then value; a path in mono that wraps rather than pushing the page sideways. */
+.kv { margin: 0; display: flex; flex-direction: column; }
+.kv-row { display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: 4px 16px; padding: 10px 0; border-top: 1px solid var(--line-soft); }
+.kv-row:first-child { border-top: 0; }
+.kv dt { color: var(--text-2); font-size: 14px; }
+.kv dd { margin: 0; font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.path { font: 13px/1.4 var(--mono); color: var(--text); overflow-wrap: anywhere; word-break: break-all; }
+.mem { color: var(--accent); font-size: 13px; }
+
+/* What a blind test hides, and what shows in its place. */
+body[data-blind="true"] .blind-hide { display: none !important; }
+.blind-show { display: none; }
+body[data-blind="true"] .blind-show { display: block; }
+
+.inv-head-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.inv-notes .notes { margin-top: 14px; }
+
+/* The EQ's state, with its switch (through a review) and the way to Room EQ. */
+.inv-eq { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px; padding: 10px 14px; border-radius: var(--r-md); background: var(--raised); }
+.inv-eq-state { flex: 1 1 14rem; margin: 0; font-size: 14px; color: var(--text-2); }
+.inv-eq-state strong { color: var(--text); font-weight: 600; }
+
+/* Tables: the bands and the outputs, numbers in mono; on a phone each output row becomes a small card. */
+.table-wrap { overflow-x: auto; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tbl th { text-align: left; font-weight: 500; font-size: 12px; color: var(--text-2); padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.tbl td { padding: 8px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
+.tbl td.num { font-family: var(--mono); }
+.tbl td.empty { color: var(--text-2); }
+.tbl tr[data-draft="added"] td:first-child { box-shadow: inset 2px 0 0 var(--ok); }
+.outputs-tbl tr.pair-start td { border-top: 1px solid var(--line); }
+.outputs-tbl .inp { width: 6rem; min-height: 36px; }
+.outputs-tbl .ms { margin-left: 6px; font: 12px var(--mono); color: var(--text-2); }
+.outputs-tbl .lvl { min-width: 5rem; }
+.toggle-chip {
+  font: inherit; font-size: 13px; min-height: 36px; padding: 0 12px; border-radius: var(--r-pill); cursor: pointer;
+  background: var(--control); border: 1px solid var(--line-strong); color: var(--text-2);
+}
+.toggle-chip[aria-pressed="true"] { color: var(--text); border-color: var(--accent); background: var(--accent-bg); }
+.toggle-chip[data-alarm][aria-pressed="true"] { border-color: var(--danger); background: var(--danger-bg); color: var(--danger-text); }
+.toggle-chip:disabled { opacity: 0.45; cursor: not-allowed; }
+.bands-edit { margin-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+.bands-edit[hidden] { display: none; }
+.rew-import { align-items: end; }
+.rew-import .btn { cursor: pointer; }
+.bands-bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 14px; border-radius: var(--r-md); background: var(--raised); }
+.bands-bar .lbl { flex: 1 1 12rem; margin: 0; }
+
+/* The review in a dialog: what Play will change. */
+.dlg .review { background: none; border: 0; padding: 0; }
+
+/* The notes panel (prefs.js) in the design system's terms, as on the Library's other pages. */
+.notes { margin-top: 12px; border-top: 1px solid var(--line-soft); padding-top: 8px; }
+.notes > summary { cursor: pointer; color: var(--text-2); font-size: 14px; display: flex; gap: 8px; align-items: baseline; min-height: 32px; }
+.notes-count { font-family: var(--mono); font-size: 12px; color: var(--text); }
+.notes-log { list-style: none; margin: 8px 0 0; padding: 0; }
+.note { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; padding: 8px 0; border-bottom: 1px solid var(--line-soft); font-size: 14px; }
+.note time { color: var(--text-3); font-size: 12px; white-space: nowrap; padding-top: 2px; }
+.note-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 60ch; }
+.note-by, .note-actions { grid-column: 2; font-size: 12px; color: var(--text-2); }
+.note-by:empty { display: none; }
+.note-actions { display: flex; gap: 14px; }
+.note-delete[data-confirm="true"] { color: var(--danger); }
+.note-edit { grid-column: 2; display: grid; gap: 8px; justify-items: start; }
+.note-add { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; margin-top: 8px; }
+.notes textarea {
+  width: 100%; min-height: 44px; padding: 8px 10px; border-radius: var(--r-md); resize: vertical;
+  border: 1px solid var(--line-strong); background: var(--raised); font-size: 14px;
+}
+.notes .text-action { background: none; border: 0; padding: 0; cursor: pointer; color: var(--text-2); font-size: 12px; text-decoration: underline; text-underline-offset: 0.2em; }
+.notes .text-action:hover { color: var(--text); }
+.notes .key {
+  font-size: 13px; font-weight: 600; min-height: 36px; padding: 0 14px; border-radius: var(--r-md); cursor: pointer;
+  background: var(--control); border: 1px solid var(--line-strong);
+}
+.notes-error { margin: 8px 0 0; color: var(--danger); font-size: 13px; }
+#unit-info > summary { cursor: pointer; color: var(--link); font-size: 14px; font-weight: 500; }
+#unit-info .kv { margin-top: 8px; }
+
+@media (max-width: 64rem) {
+  .inv-layout { grid-template-columns: minmax(0, 1fr); }
+  .inv-index { position: static; }
+  .inv-index ol { display: none; }
+  .inv-jump { display: flex; }
+  .inv-sec { scroll-margin-top: 130px; }
+}
+@media (max-width: 40rem) {
+  .members { grid-template-columns: minmax(0, 1fr); }
+  .kv-row { grid-template-columns: minmax(0, 1fr); }
+  .card.inv-sec { padding: 18px 16px; }
+  /* Thumb-sized: the actions on a phone, and the EQ switch. */
+  .row-actions .btn, .row-actions .more, .inv-eq .btn { min-height: 44px; }
+  .outputs-tbl thead, .bands-tbl thead { display: none; }
+  .outputs-tbl, .outputs-tbl tbody { display: block; }
+  .outputs-tbl tr {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "name level" "trim delay" "mute invert";
+    gap: 8px; padding: 10px 0; border-top: 1px solid var(--line-soft);
+  }
+  .outputs-tbl tr.pair-start { border-top-color: var(--line); }
+  .outputs-tbl td, .outputs-tbl tr.pair-start td { border: 0; padding: 0; }
+  .outputs-tbl td:nth-child(1) { grid-area: name; font-weight: 600; }
+  .outputs-tbl td:nth-child(2) { grid-area: trim; }
+  .outputs-tbl td:nth-child(3) { grid-area: mute; }
+  .outputs-tbl td:nth-child(4) { grid-area: invert; }
+  .outputs-tbl td:nth-child(5) { grid-area: delay; }
+  .outputs-tbl td:nth-child(6) { grid-area: level; align-self: center; }
+  .outputs-tbl .inp { width: 4.5rem; }
+  .bands-tbl td { padding: 8px 4px; }
+  .note-add { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0E1013">
+<title>Play · odx</title>
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ds.css">
+<link rel="stylesheet" href="play.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316191E'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23F5A524'/%3E%3C/svg%3E">
+<script type="module" src="shell.js"></script>
+<script type="module" src="play.js"></script>
+</head>
+<body data-online="false" data-playing="false">
+<main class="page play">
+  <div class="play-grid">
+    <div class="play-main">
+      <p id="roon-notice" class="roon-notice" role="status" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
+        <span>Roon's titles and artwork can show here: in <b>Roon → Settings → Extensions</b>, press Enable beside “odx”.</span>
+      </p>
+      <section id="now" class="card now-card" aria-label="Now playing" hidden>
+        <div class="art">
+          <img id="art" alt="" hidden>
+          <div id="art-none" class="art-none" aria-hidden="true">
+            <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="60" cy="60" r="44"/><circle cx="60" cy="60" r="27"/><circle cx="60" cy="60" r="5"/></svg>
+          </div>
+        </div>
+        <div class="now-info">
+          <p id="now-state" class="now-state" aria-live="polite"></p>
+          <h1 id="title" class="now-title"></h1>
+          <p id="artist" class="now-artist"></p>
+          <p id="album" class="now-album"></p>
+          <p id="from" class="now-from"></p>
+          <p id="format" class="now-format mono"></p>
+          <div class="progress">
+            <div id="seek" data-writes="stream" class="seek" role="slider" tabindex="0" aria-label="Position in the track" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-disabled="true">
+              <div class="groove"><div class="fill"></div><div class="cap"></div></div>
+            </div>
+            <div class="times mono"><span id="elapsed">0:00</span><span id="duration"></span></div>
+          </div>
+          <div id="transport" class="transport">
+            <button class="btn tp" type="button" data-writes="stream" data-control="prev" aria-label="Previous track"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+            <button class="btn tp main" type="button" data-writes="stream" data-control="toggle" aria-label="Pause"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+            <button class="btn tp" type="button" data-writes="stream" data-control="next" aria-label="Next track"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+            <button class="btn tp" type="button" data-writes="stream" data-control="stop" aria-label="Stop"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg></button>
+          </div>
+          <p id="transport-why" class="why" hidden></p>
+        </div>
+      </section>
+
+      <section id="idle" class="card idle-card">
+        <h1>Nothing is playing</h1>
+        <p id="idle-text">Looking for the gateway's player…</p>
+      </section>
+
+      <section id="fe-card" class="card fe-card" aria-labelledby="fe-h" hidden>
+        <h2 id="fe-h" class="eyebrow">Ways to play</h2>
+        <ul id="frontends" class="frontends"></ul>
+      </section>
+    </div>
+
+    <div class="play-side">
+      <section id="output-card" class="card output-card" aria-labelledby="out-h" hidden>
+        <div class="card-head">
+          <h2 id="out-h" class="eyebrow">Output to the DEQX</h2>
+          <div class="seg" role="radiogroup" aria-labelledby="out-h">
+            <button type="button" role="radio" aria-checked="false" data-writes="stream" data-output="wired">Wired</button>
+            <button type="button" role="radio" aria-checked="false" data-writes="stream" data-output="wireless">Wireless</button>
+          </div>
+        </div>
+        <p id="input-notice" class="input-notice" role="status" hidden>
+          <span id="input-text"></span>
+          <button id="input-switch" class="btn small primary" type="button" data-writes="level"></button>
+        </p>
+        <p id="output-none" class="out-state" hidden>No output chosen: pick Wired or Wireless to hear what plays here.</p>
+        <div id="wired" class="out-panel" hidden>
+          <label class="fld"><span class="lbl">Output on the gateway's computer</span><select id="wired-device" class="sel" data-writes="stream"></select></label>
+          <p id="wired-state" class="out-state"></p>
+        </div>
+        <div id="wireless" class="out-panel" hidden>
+          <p id="wireless-state" class="out-state"></p>
+          <p class="lbl">The DEQX's own streamer plays the gateway's stream over the network: no cable, a few seconds behind the controller.</p>
+        </div>
+      </section>
+
+      <section class="card vol-card" aria-labelledby="vol-h">
+        <h2 id="vol-h" class="eyebrow">Volume</h2>
+        <div class="vol-row">
+          <output id="vol-readout" class="vol-readout mono" aria-live="polite">– dB</output>
+          <div class="vol-steps">
+            <button id="vol-down" class="btn" type="button" data-writes="level" aria-label="Volume down 1 dB" disabled>−</button>
+            <button id="vol-up" class="btn" type="button" data-writes="level" aria-label="Volume up 1 dB" disabled>+</button>
+          </div>
+        </div>
+        <p class="lbl">Volume stays on the DEQX: this is its level, the same one as on <a href="./">Listen</a>. Nothing that plays here can raise it.</p>
+        <div id="mode" class="mode" hidden>
+          <h3 id="mode-h">Controller volume</h3>
+          <div class="seg" role="radiogroup" aria-labelledby="mode-h">
+            <button type="button" role="radio" aria-checked="false" data-writes="stream" data-mode="fixed">Ignored (recommended)</button>
+            <button type="button" role="radio" aria-checked="false" data-writes="stream" data-mode="down">Follow downward only</button>
+          </div>
+          <p id="mode-why" class="lbl"></p>
+        </div>
+      </section>
+
+      <section class="card live-card" aria-labelledby="live-h">
+        <h2 id="live-h" class="eyebrow">Live response</h2>
+        <p class="lbl">Watch the room's response while this music plays: the gateway compares the microphone with what it sends.</p>
+        <a id="measure-live" class="btn" href="live.html?source=streamer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12h3l3-7 4 14 3-7h5"/></svg>Measure while this plays</a>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

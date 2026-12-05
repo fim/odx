@@ -1,0 +1,370 @@
+/* The type and the palette come from ds.css (the 2026-11 redesign), which re-points the variables below. */
+
+/* Machined aluminium: silver anodised by default, black anodised in dark mode. One lamp colour. */
+:root {
+  --panel: #E3E5E8;
+  --plate: #F4F5F6;
+  --groove: #CDD1D6;
+  --ink: #1F2328;
+  --steel: #5F6770;
+  --hairline: #C5CAD0;
+  --lamp: #E89B0C;
+  --lamp-glow: rgba(232, 155, 12, 0.55);
+  --alarm: #C8382E;
+  --bevel-hi: rgba(255, 255, 255, 0.85);
+  --bevel-lo: rgba(31, 35, 40, 0.10);
+  --brush: rgba(31, 35, 40, 0.025);
+  --focus: #2F6FD1;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --panel: #1C1F23;
+    --plate: #25292E;
+    --groove: #15171A;
+    --ink: #E6E8EA;
+    --steel: #9AA3AD;
+    --hairline: #343A41;
+    --lamp: #F5B02E;
+    --lamp-glow: rgba(245, 176, 46, 0.5);
+    --alarm: #E5574C;
+    --bevel-hi: rgba(255, 255, 255, 0.06);
+    --bevel-lo: rgba(0, 0, 0, 0.45);
+    --brush: rgba(255, 255, 255, 0.018);
+    --focus: #7FB0FF;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--panel);
+  color: var(--ink);
+  font: 400 1rem/1.5 "Inter", system-ui, sans-serif;
+  font-stretch: 100%;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+button, select, input { font: inherit; color: inherit; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Header */
+.bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  max-width: 76rem; margin: 0 auto; padding: 1rem 1rem 0.5rem;
+}
+.brand { font-weight: 800; font-stretch: 125%; letter-spacing: 0.04em; }
+.model { color: var(--steel); font-stretch: 80%; }
+.bar { flex-wrap: wrap; }
+.setup-link { margin-left: auto; color: var(--steel); font-size: 0.875rem; text-underline-offset: 0.2em; }
+.setup-link:hover { color: var(--ink); }
+.setup-link + .setup-link { margin-left: 0; }
+.conn { margin: 0; display: flex; align-items: center; gap: 0.5rem; color: var(--steel); font-size: 0.875rem; }
+
+/* Indicator lamps */
+.lamp {
+  display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 50%; flex: none;
+  background: var(--hairline); box-shadow: inset 0 1px 1px var(--bevel-lo);
+}
+[aria-pressed="true"] > .lamp, body[data-online="true"] .conn .lamp {
+  background: var(--lamp); box-shadow: 0 0 0.5rem var(--lamp-glow);
+}
+body[data-muted="true"] .mute .lamp { background: var(--alarm); box-shadow: 0 0 0.5rem var(--alarm); }
+
+/* Layout */
+.layout {
+  max-width: 76rem; margin: 0 auto; padding: 0.5rem 1rem 3rem;
+  display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 60rem) {
+  .layout { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  /* The column stretches to the first row only, so the plate sticks while the side panels scroll and never rides
+     over the full-width sections below. */
+  .main-col { align-self: stretch; }
+  .volume { position: sticky; top: 1rem; }
+  .wide { grid-column: 1 / -1; }
+}
+.side { display: grid; gap: 1rem; }
+
+/* Plates and panels */
+.plate, .panel {
+  background: var(--plate);
+  border: 1px solid var(--hairline);
+  box-shadow: inset 0 1px 0 var(--bevel-hi), 0 1px 0 var(--bevel-lo);
+}
+.panel { border-radius: 6px; padding: 1rem 1.25rem 1.25rem; }
+.panel h2 { margin: 0 0 0.75rem; font-size: 1.0625rem; font-weight: 600; font-stretch: 90%; }
+.panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.hint { margin: 0 0 0.75rem; color: var(--steel); font-size: 0.875rem; max-width: 60ch; }
+
+/* The volume plate: the one bold element. Brushed finish, giant condensed readout, a long fader. */
+.volume {
+  border-radius: 10px;
+  padding: 1.5rem 1.25rem 1.25rem;
+  background:
+    repeating-linear-gradient(90deg, var(--brush) 0 1px, transparent 1px 3px),
+    var(--plate);
+}
+.readout {
+  display: flex; align-items: baseline; gap: 0.5rem;
+  font-stretch: 62%; font-weight: 300; line-height: 0.9;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.01em;
+}
+.readout .num { font-size: clamp(5.5rem, 26vw, 10rem); }
+.readout .unit { font-size: 1.5rem; font-stretch: 75%; color: var(--steel); }
+/* Muted: the level dims; the red lamp and the "Muted" line say why. No strike-through: it would hide the minus sign. */
+body[data-muted="true"] .readout .num { color: var(--steel); opacity: 0.55; }
+.vol-state { margin: 0.25rem 0 1.25rem; color: var(--steel); font-size: 0.9375rem; min-height: 1.5em; }
+
+.fader { padding: 0.75rem 0 0; cursor: pointer; touch-action: none; user-select: none; border-radius: 6px; }
+.groove {
+  position: relative; height: 0.5rem; border-radius: 0.25rem;
+  background: var(--groove); box-shadow: inset 0 1px 2px var(--bevel-lo);
+}
+.cap {
+  position: absolute; top: 50%; left: 0; width: 1rem; height: 2.75rem;
+  transform: translate(-50%, -50%); border-radius: 3px;
+  background:
+    linear-gradient(var(--ink), var(--ink)) center 40% / 60% 1px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) center 50% / 60% 1px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) center 60% / 60% 1px no-repeat,
+    linear-gradient(180deg, var(--plate), var(--groove));
+  border: 1px solid var(--hairline);
+  box-shadow: 0 2px 4px var(--bevel-lo), inset 0 1px 0 var(--bevel-hi);
+}
+.fader.unknown .cap { visibility: hidden; }
+.fader.dragging .cap, .fader:focus-visible .cap { border-color: var(--lamp); }
+.ticks { position: relative; height: 1.75rem; margin-top: 1.25rem; font-stretch: 70%; font-size: 0.8125rem; color: var(--steel); }
+.tick { position: absolute; top: 0; transform: translateX(-50%); padding-top: 0.375rem; font-variant-numeric: tabular-nums; }
+.tick::before { content: ""; position: absolute; top: 0; left: 50%; width: 1px; height: 0.3rem; background: var(--hairline); }
+.tick.max { color: var(--ink); }
+
+.vol-buttons { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 0.75rem; margin-top: 1.25rem; }
+.key {
+  min-height: 3.25rem; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--hairline);
+  background: linear-gradient(180deg, var(--plate), var(--panel));
+  box-shadow: inset 0 1px 0 var(--bevel-hi), 0 1px 1px var(--bevel-lo);
+  font-size: 1.5rem; font-weight: 500;
+}
+.key:active { box-shadow: inset 0 2px 3px var(--bevel-lo); }
+.key.mute { display: flex; align-items: center; justify-content: center; gap: 0.625rem; font-size: 1rem; }
+.key.small { min-height: 2.5rem; font-size: 0.9375rem; padding: 0 1rem; }
+button:disabled, select:disabled, input:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Sources: a 3×3 grid of lamp buttons */
+.sources { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.src {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 0.5rem;
+  text-align: left; padding: 0.625rem 0.75rem; min-height: 3.25rem; border-radius: 4px; cursor: pointer;
+  border: 1px solid var(--hairline); background: transparent;
+}
+.src .name { font-weight: 600; font-stretch: 85%; }
+.src .kind { grid-column: 2; font-size: 0.75rem; color: var(--steel); }
+.src[aria-pressed="true"] { background: var(--panel); border-color: var(--steel); }
+
+/* Profile */
+.current { margin: 0 0 0.75rem; color: var(--steel); }
+.current strong { color: var(--ink); font-weight: 600; }
+.profile-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+select, input[type="number"] {
+  min-height: 2.5rem; padding: 0 0.625rem; border-radius: 4px;
+  border: 1px solid var(--hairline); background: var(--panel);
+}
+#profile-select { flex: 1 1 12rem; min-width: 0; }
+.toggle {
+  min-height: 2.5rem; padding: 0 0.875rem; border-radius: 4px; cursor: pointer;
+  border: 1px solid var(--hairline); background: transparent; font-size: 0.9375rem;
+}
+.toggle[aria-pressed="true"] { background: var(--panel); border-color: var(--lamp); }
+
+/* Streaming */
+.np { margin: 0 0 0.75rem; }
+.np .artist { color: var(--steel); }
+.transport { display: flex; gap: 0.5rem; }
+.transport button {
+  min-width: 3rem; min-height: 2.5rem; border-radius: 4px; cursor: pointer;
+  border: 1px solid var(--hairline); background: transparent; font-size: 1.125rem;
+}
+
+/* Tables */
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 500; color: var(--steel); font-size: 0.8125rem; padding: 0 0.5rem 0.5rem; }
+td { padding: 0.375rem 0.5rem; border-top: 1px solid var(--hairline); white-space: nowrap; }
+.outputs td:first-child { font-stretch: 85%; }
+.pair-start td { border-top-color: var(--steel); }
+.outputs input[type="number"] { width: 5.5rem; }
+.chip {
+  min-height: 2.25rem; padding: 0 0.75rem; border-radius: 4px; cursor: pointer;
+  border: 1px solid var(--hairline); background: transparent; display: inline-flex; align-items: center; gap: 0.4rem;
+}
+.chip[aria-pressed="true"] { border-color: var(--steel); background: var(--panel); }
+.chip[aria-pressed="true"].alarm > .lamp { background: var(--alarm); box-shadow: 0 0 0.4rem var(--alarm); }
+.ms { color: var(--steel); font-size: 0.8125rem; margin-left: 0.375rem; }
+/* EQ sets: the on/off switch, then one lamp button per saved set, as the inputs are. */
+.eq-sets { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: start; margin-bottom: 0.5rem; }
+.eq-power { min-height: 3.25rem; display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; font-stretch: 85%; }
+.sets { flex: 1 1 18rem; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0.5rem; }
+.set-item { display: flex; gap: 0.25rem; min-width: 0; }
+.set { flex: 1 1 auto; min-width: 0; }
+.set .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.set-delete { flex: none; min-height: 3.25rem; width: 2.75rem; justify-content: center; padding: 0; font-size: 1.25rem; }
+.sets .hint { grid-column: 1 / -1; margin: 0; align-self: center; }
+.set-tools { margin-bottom: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+.peq-save { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; margin-bottom: 1rem; }
+.peq-save[hidden] { display: none; }
+.peq-save label { display: grid; gap: 0.25rem; font-size: 0.8125rem; color: var(--steel); flex: 1 1 12rem; max-width: 20rem; }
+.peq-save input[type="text"] {
+  min-height: 2.5rem; padding: 0 0.625rem; border-radius: 4px; border: 1px solid var(--hairline); background: var(--panel);
+}
+@media (max-width: 40rem) {
+  .eq-power { flex: 1 1 100%; justify-content: center; }
+  .sets { flex-basis: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.peq-add[hidden] { display: none; }
+.peq-add { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; margin-top: 1rem; }
+.peq-add label { display: grid; gap: 0.25rem; font-size: 0.8125rem; color: var(--steel); }
+.peq-add input { width: 6.5rem; }
+.empty { color: var(--steel); }
+
+/* Unit details */
+details summary { cursor: pointer; font-weight: 600; }
+.info { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1.5rem; margin: 1rem 0 0; }
+.info dt { color: var(--steel); }
+.info dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+/* Notice */
+.notice {
+  position: fixed; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  max-width: min(36rem, calc(100vw - 2rem)); padding: 0.75rem 1rem; border-radius: 6px;
+  background: var(--ink); color: var(--panel); box-shadow: 0 4px 16px var(--bevel-lo);
+}
+
+@media (max-width: 30rem) {
+  .panel { padding: 0.875rem 1rem 1rem; }
+  .src { padding: 0.5rem; column-gap: 0.375rem; }
+}
+/* Phones: each output becomes a two-line row instead of a five-column table that would scroll sideways. */
+@media (max-width: 40rem) {
+  .outputs thead { display: none; }
+  .outputs tr {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0.375rem 0.75rem;
+    grid-template-areas: "name name" "trim delay" "mute invert";
+    padding: 0.625rem 0; border-top: 1px solid var(--hairline);
+  }
+  .outputs tr.pair-start { border-top-color: var(--steel); }
+  .outputs td { border: 0; padding: 0; }
+  .outputs td:nth-child(1) { grid-area: name; font-weight: 600; }
+  .outputs td:nth-child(2) { grid-area: trim; }
+  .outputs td:nth-child(3) { grid-area: mute; }
+  .outputs td:nth-child(4) { grid-area: invert; }
+  .outputs td:nth-child(5) { grid-area: delay; }
+  .outputs input[type="number"] { width: 4.5rem; }
+  .outputs .chip { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cap { transition: left 120ms ease-out; }
+  .fader.dragging .cap { transition: none; }
+}
+
+/* Profile files and REW import */
+.profile-files { display: flex; gap: 1.25rem; margin-top: 0.75rem; }
+.text-action {
+  background: none; border: 0; padding: 0; cursor: pointer; color: var(--steel); font-size: 0.9375rem;
+  text-decoration: underline; text-underline-offset: 0.2em;
+}
+.text-action:hover { color: var(--ink); }
+.profile-import { display: grid; gap: 0.75rem; margin-top: 0.75rem; max-width: 32rem; }
+.profile-import[hidden] { display: none; }
+.profile-import label { display: grid; gap: 0.25rem; font-size: 0.8125rem; color: var(--steel); }
+.profile-import input[type="text"] {
+  min-height: 2.5rem; padding: 0 0.625rem; border-radius: 4px; border: 1px solid var(--hairline); background: var(--panel);
+}
+.profile-import .hint { margin: 0; }
+.rew-import { display: flex; gap: 1rem; align-items: end; margin-left: auto; }
+.rew-import label { display: grid; gap: 0.25rem; font-size: 0.8125rem; color: var(--steel); }
+.rew-import .text-action { display: block; }
+
+/* Level meters */
+/* Volume head: the readout on the left, the L/R input meters standing beside it like a meter bridge. */
+.vol-head { display: flex; justify-content: space-between; align-items: stretch; gap: 1rem; }
+.input-meters { display: flex; gap: 0.625rem; align-items: stretch; flex: none; }
+.vscale { position: relative; width: 1.75rem; margin-bottom: 2.6rem; }
+.vscale span {
+  position: absolute; right: 0; bottom: calc(var(--at) * 100%); transform: translateY(50%);
+  font-size: 0.6875rem; color: var(--steel); font-stretch: 75%; font-variant-numeric: tabular-nums;
+}
+.vmeter { display: grid; grid-template-rows: 1fr auto auto; justify-items: center; gap: 0.25rem; }
+.meter.vertical { width: 0.625rem; height: auto; min-width: 0; min-height: 7rem; border-radius: 0.3125rem; }
+.meter.vertical .meter-fill { inset: auto 0 0 0; width: auto; height: calc(var(--level, 0) * 100%); }
+.meter-label, .meter-value { font-size: 0.8125rem; color: var(--steel); font-stretch: 80%; }
+/* Fixed width, wide enough for "<−80", so a changing number never resizes the column and shifts the bars. */
+.meter-value { width: 4.5ch; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.meter {
+  position: relative; height: 0.375rem; min-width: 4rem; border-radius: 0.1875rem; overflow: hidden;
+  background: var(--groove); box-shadow: inset 0 1px 1px var(--bevel-lo);
+}
+.meter-fill {
+  position: absolute; inset: 0 auto 0 0; width: calc(var(--level, 0) * 100%);
+  background: var(--steel);
+}
+.meter[data-clip="true"] .meter-fill { background: var(--alarm); }
+@media (prefers-reduced-motion: no-preference) {
+  .meter-fill { transition: width 60ms linear; }
+  .meter.vertical .meter-fill { transition: height 60ms linear; }
+}
+@media (max-width: 40rem) {
+  .outputs tr { grid-template-areas: "name level" "trim delay" "mute invert"; }
+  .outputs td:nth-child(6) { grid-area: level; align-self: center; }
+}
+
+.input-meters[data-stale="true"] .meter-value { opacity: 0.5; }
+
+/* A blind comparison hides the profile, EQ and outputs (the gateway masks them); the banner says why. */
+body[data-blind="true"] .blind-hide { display: none; }
+.blind-banner {
+  grid-column: 1 / -1; margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem;
+  padding: 0.75rem 1rem; border-radius: 6px; border: 1px solid var(--lamp); background: var(--plate);
+}
+.blind-banner[hidden] { display: none; }
+.blind-banner .lamp { background: var(--lamp); box-shadow: 0 0 0.5rem var(--lamp-glow); }
+.blind-banner a { color: inherit; font-weight: 600; text-underline-offset: 0.2em; }
+
+/* Favourites: a star that lights in the lamp colour, as the input lamps do. */
+.fav-toggle {
+  flex: none; min-height: 2.75rem; min-width: 2.75rem; padding: 0; border-radius: 4px; cursor: pointer;
+  border: 1px solid var(--hairline); background: transparent; color: var(--hairline); font-size: 1.125rem; line-height: 1;
+}
+.fav-toggle[aria-pressed="true"] { color: var(--lamp); text-shadow: 0 0 0.5rem var(--lamp-glow); border-color: var(--steel); }
+.fav-toggle.small { min-height: 3.25rem; min-width: 2.5rem; }
+
+/* Notes: a dated log under the thing it is about, written like a session logbook. */
+.notes { margin-top: 0.75rem; border-top: 1px solid var(--hairline); padding-top: 0.5rem; }
+.notes[hidden] { display: none; }
+.notes > summary { cursor: pointer; color: var(--steel); font-size: 0.875rem; display: flex; gap: 0.5rem; align-items: baseline; }
+.notes-count { font-variant-numeric: tabular-nums; font-stretch: 85%; color: var(--ink); }
+.notes-log { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.notes-log[hidden] { display: none; }
+.note {
+  display: grid; grid-template-columns: auto 1fr; gap: 0.125rem 0.75rem; padding: 0.5rem 0;
+  border-bottom: 1px solid var(--hairline); font-size: 0.9375rem;
+}
+.note time { color: var(--steel); font-size: 0.8125rem; font-stretch: 80%; font-variant-numeric: tabular-nums; white-space: nowrap; padding-top: 0.1rem; }
+.note-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 60ch; }
+.note-by, .note-actions { grid-column: 2; font-size: 0.8125rem; color: var(--steel); }
+.note-by:empty { display: none; }
+.note-actions { display: flex; gap: 1rem; }
+.note-actions .text-action { font-size: 0.8125rem; }
+.note-delete[data-confirm="true"] { color: var(--alarm); }
+.note-edit { grid-column: 2; display: grid; gap: 0.5rem; justify-items: start; }
+.note-add { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; align-items: end; margin-top: 0.5rem; }
+.notes textarea {
+  width: 100%; min-height: 2.75rem; padding: 0.5rem 0.625rem; border-radius: 4px; resize: vertical;
+  border: 1px solid var(--hairline); background: var(--panel); font: inherit; font-size: 0.9375rem;
+}
+.notes-error { margin: 0.5rem 0 0; color: var(--alarm); font-size: 0.875rem; }
+.notes-error[hidden] { display: none; }
+@media (max-width: 30rem) { .note-add { grid-template-columns: 1fr; } }

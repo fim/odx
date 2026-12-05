@@ -1,0 +1,208 @@
+{
+ "recordedAt": "2026-10-19T12:02:06Z",
+ "advertised": [
+  "MixerBase.clientSync",
+  "MixerBase.uiSync",
+  "PlaybackMixer.clientSync",
+  "PlaybackMixer.uiSync",
+  "FrontPanelALSAMixer.clientSync",
+  "FrontPanelALSAMixer.uiSync",
+  "EnumMixer.clientSync",
+  "EnumMixer.uiSync",
+  "InputALSAMixer.clientSync",
+  "InputALSAMixer.uiSync",
+  "IoManager.clientSync",
+  "IoManager.uiSync",
+  "MainWindow.clientSync",
+  "MainWindow.uiSync",
+  "FilterManager.refreshProfile",
+  "ParaEQJRPC.refreshFilters"
+ ],
+ "calls": [
+  {
+   "t": 822,
+   "step": "read",
+   "dB": -32.5
+  },
+  {
+   "t": 837,
+   "step": "write",
+   "args": [
+    "Master",
+    0,
+    -32.0
+   ],
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": "{\"name\":\"Master\",\"channel\":0,\"val\":-32}"
+   }
+  },
+  {
+   "t": 2853,
+   "step": "readback",
+   "dB": -32
+  },
+  {
+   "t": 2917,
+   "step": "restore",
+   "args": [
+    "Master",
+    0,
+    -32.5
+   ],
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 5,
+    "result": "{\"name\":\"Master\",\"channel\":0,\"val\":-32.5}"
+   }
+  },
+  {
+   "t": 4956,
+   "step": "final",
+   "dB": -32.5
+  }
+ ],
+ "pushes": [
+  {
+   "t": 854,
+   "conn": "listener",
+   "push": {
+    "jsonrpc": "2.0",
+    "method": "MixerBase.clientSync",
+    "params": {
+     "args": [
+      "{\"captureVolMax\":255,\"captureVolMaxDB\":0,\"captureVolMin\":0,\"captureVolMinDB\":-127.5,\"captureVolumes\":[{\"channel\":0,\"dB\":-32,\"level\":191}],\"hasCaptureSwitch\":0,\"hasCaptureSwitchExclusive\":0,\"hasCaptureSwitchJoined\":0,\"hasCaptureVolume\":1,\"hasCaptureVolumeJoined\":1,\"hasCommonSwitch\":0,\"hasCommonVolume\":1,\"hasPlaybackSwitch\":0,\"hasPlaybackSwitchJoined\":0,\"hasPlaybackVolume\":1,\"hasPlaybackVolumeJoined\":1,\"index\":0,\"isCaptureEnum\":0,\"isCaptureMono\":1,\"isEnum\":0,\"isPlaybackEnum\":0,\"isPlaybackMono\":1,\"name\":\"Master\",\"playbackVolMax\":255,\"playbackVolMaxDB\":0,\"playbackVolMin\":0,\"playbackVolMinDB\":-127.5,\"playbackVolumes\":[{\"channel\":0,\"dB\":-32,\"level\":191}]}\n"
+     ]
+    },
+    "id": 3
+   }
+  },
+  {
+   "t": 1025,
+   "conn": "listener",
+   "push": {
+    "jsonrpc": "2.0",
+    "method": "MixerBase.clientSync",
+    "params": {
+     "args": [
+      "{\"captureVolMax\":255,\"captureVolMaxDB\":0,\"captureVolMin\":0,\"captureVolMinDB\":-127.5,\"captureVolumes\":[{\"channel\":0,\"dB\":-32,\"level\":191},{\"channel\":1,\"dB\":-32,\"level\":191}],\"hasCaptureSwitch\":0,\"hasCaptureSwitchExclusive\":0,\"hasCaptureSwitchJoined\":0,\"hasCaptureVolume\":1,\"hasCaptureVolumeJoined\":0,\"hasCommonSwitch\":0,\"hasCommonVolume\":1,\"hasPlaybackSwitch\":0,\"hasPlaybackSwitchJoined\":0,\"hasPlaybackVolume\":1,\"hasPlaybackVolumeJoined\":0,\"index\":0,\"isCaptureEnum\":0,\"isCaptureMono\":0,\"isEnum\":0,\"isPlaybackEnum\":0,\"isPlaybackMono\":0,\"name\":\"DAC 0 1\",\"playbackVolMax\":255,\"playbackVolMaxDB\":0,\"playbackVolMin\":0,\"playbackVolMinDB\":-127.5,\"playbackVolumes\":[{\"channel\":0,\"dB\":-32,\"level\":191},{\"channel\":1,\"dB\":-32,\"level\":191}]}\n"
+     ]
+    },
+    "id": 4
+   }
+  },
+  {
+   "t": 1138,
+   "conn": "listener",
+   "push": {
+    "jsonrpc": "2.0",
+    "method": "MixerBase.clientSync",
+    "params": {
+     "args": [
+      "{\"captureVolMax\":255,\"captureVolMaxDB\":0,\"captureVolMin\":0,\"captureVolMinDB\":-127.5,\"captureVolumes\":[{\"channel\":0,\"dB\":-32,\"level\":191},{\"channel\":1,\"dB\":-32,\"level\":191}],\"hasCaptureSwitch\":0,\"hasCaptureSwitchExclusive\":0,\"hasCaptureSwitchJoined\":0,\"hasCaptureVolume\":1,\"hasCaptureVolumeJoined\":0,\"hasCommonSwitch\":0,\"hasCommonVolume\":1,\"hasPlaybackSwitch\":0,\"hasPlaybackSwitchJoined\":0,\"hasPlaybackVolume\":1,\"hasPlaybackVolumeJoined\":0,\"index\":0,\"isCaptureEnum\":0,\"isCaptureMono\":0,\"isEnum\":0,\"isPlaybackEnum\":0,\"isPlaybackMono\":0,\"name\":\"DAC 2 3\",\"playbackVolMax\":255,\"playbackVolMaxDB\":0,\"playbackVolMin\":0,\"playbackVolMinDB\":-127.5,\"playbackVolumes\":[{\"channel\":0,\"dB\":-32,\"level\":191},{\"channel\":1,\"dB\":-32,\"level\":191}]}\n"
+     ]
+    },
+    "id": 5
+   }
+  },
+  {
+   "t": 1138,
+   "conn": "listener",
+   "push": {
+    "jsonrpc": "2.0",
+    "method": "MixerBase.clientSync",
+    "params": {
+     "args": [
+      "{\"captureVolMax\":255,\"captureVolMaxDB\":0,\"captureVolMin\":0,\"captureVolMinDB\":-127.5,\"captureVolumes\":[{\"channel\":0,\"dB\":-32,\"level\":191},{\"channel\":1,\"dB\":-32,\"level\":191}],\"hasCaptureSwitch\":0,\"hasCaptureSwitchExclusive\":0,\"hasCaptureSwitchJoined\":0,\"hasCaptureVolume\":1,\"hasCaptureVolumeJoined\":0,\"hasCommonSwitch\":0,\"hasCommonVolume\":1,\"hasPlaybackSwitch\":0,\"hasPlaybackSwitchJoined\":0,\"hasPlaybackVolume\":1,\"hasPlaybackVolumeJoined\":0,\"index\":0,\"isCaptureEnum\":0,\"isCaptureMono\":0,\"isEnum\":0,\"isPlaybackEnum\":0,\"isPlaybackMono\":0,\"name\":\"DAC 4 5\",\"playbackVolMax\":255,\"playbackVolMaxDB\":0,\"playbackVolMin\":0,\"playbackVolMinDB\":-127.5,\"playbackVolumes\":[{\"channel\":0,\"dB\":-32,\"level\":191},{\"channel\":1,\"dB\":-32,\"level\":191}]}\n"
+     ]
+    },
+    "id": 6
+   }
+  },
+  {
+   "t": 1138,
+   "conn": "listener",
+   "push": {
+    "jsonrpc": "2.0",
+    "method": "MixerBase.clientSync",
+    "params": {
+     "args": [
+      "{\"captureVolMax\":255,\"captureVolMaxDB\":0,\"captureVolMin\":0,\"captureVolMinDB\":-127.5,\"captureVolumes\":[{\"channel\":0,\"dB\":-32,\"level\":191},{\"channel\":1,\"dB\":-32,\"level\":191}],\"hasCaptureSwitch\":0,\"hasCaptureSwitchExclusive\":0,\"hasCaptureSwitchJoined\":0,\"hasCaptureVolume\":1,\"hasCaptureVolumeJoined\":0,\"hasCommonSwitch\":0,\"hasCommonVolume\":1,\"hasPlaybackSwitch\":0,\"hasPlaybackSwitchJoined\":0,\"hasPlaybackVolume\":1,\"hasPlaybackVolumeJoined\":0,\"index\":0,\"isCaptureEnum\":0,\"isCaptureMono\":0,\"isEnum\":0,\"isPlaybackEnum\":0,\"isPlaybackMono\":0,\"name\":\"DAC 6 7\",\"playbackVolMax\":255,\"playbackVolMaxDB\":0,\"playbackVolMin\":0,\"playbackVolMinDB\":-127.5,\"playbackVolumes\":[{\"channel\":0,\"dB\":-32,\"level\":191},{\"channel\":1,\"dB\":-32,\"level\":191}]}\n"
+     ]
+    },
+    "id": 7
+   }
+  },
+  {
+   "t": 2921,
+   "conn": "listener",
+   "push": {
+    "jsonrpc": "2.0",
+    "method": "MixerBase.clientSync",
+    "params": {
+     "args": [
+      "{\"captureVolMax\":255,\"captureVolMaxDB\":0,\"captureVolMin\":0,\"captureVolMinDB\":-127.5,\"captureVolumes\":[{\"channel\":0,\"dB\":-32.5,\"level\":190}],\"hasCaptureSwitch\":0,\"hasCaptureSwitchExclusive\":0,\"hasCaptureSwitchJoined\":0,\"hasCaptureVolume\":1,\"hasCaptureVolumeJoined\":1,\"hasCommonSwitch\":0,\"hasCommonVolume\":1,\"hasPlaybackSwitch\":0,\"hasPlaybackSwitchJoined\":0,\"hasPlaybackVolume\":1,\"hasPlaybackVolumeJoined\":1,\"index\":0,\"isCaptureEnum\":0,\"isCaptureMono\":1,\"isEnum\":0,\"isPlaybackEnum\":0,\"isPlaybackMono\":1,\"name\":\"Master\",\"playbackVolMax\":255,\"playbackVolMaxDB\":0,\"playbackVolMin\":0,\"playbackVolMinDB\":-127.5,\"playbackVolumes\":[{\"channel\":0,\"dB\":-32.5,\"level\":190}]}\n"
+     ]
+    },
+    "id": 8
+   }
+  },
+  {
+   "t": 3237,
+   "conn": "listener",
+   "push": {
+    "jsonrpc": "2.0",
+    "method": "MixerBase.clientSync",
+    "params": {
+     "args": [
+      "{\"captureVolMax\":255,\"captureVolMaxDB\":0,\"captureVolMin\":0,\"captureVolMinDB\":-127.5,\"captureVolumes\":[{\"channel\":0,\"dB\":-32.5,\"level\":190},{\"channel\":1,\"dB\":-32.5,\"level\":190}],\"hasCaptureSwitch\":0,\"hasCaptureSwitchExclusive\":0,\"hasCaptureSwitchJoined\":0,\"hasCaptureVolume\":1,\"hasCaptureVolumeJoined\":0,\"hasCommonSwitch\":0,\"hasCommonVolume\":1,\"hasPlaybackSwitch\":0,\"hasPlaybackSwitchJoined\":0,\"hasPlaybackVolume\":1,\"hasPlaybackVolumeJoined\":0,\"index\":0,\"isCaptureEnum\":0,\"isCaptureMono\":0,\"isEnum\":0,\"isPlaybackEnum\":0,\"isPlaybackMono\":0,\"name\":\"DAC 0 1\",\"playbackVolMax\":255,\"playbackVolMaxDB\":0,\"playbackVolMin\":0,\"playbackVolMinDB\":-127.5,\"playbackVolumes\":[{\"channel\":0,\"dB\":-32.5,\"level\":190},{\"channel\":1,\"dB\":-32.5,\"level\":190}]}\n"
+     ]
+    },
+    "id": 9
+   }
+  },
+  {
+   "t": 3237,
+   "conn": "listener",
+   "push": {
+    "jsonrpc": "2.0",
+    "method": "MixerBase.clientSync",
+    "params": {
+     "args": [
+      "{\"captureVolMax\":255,\"captureVolMaxDB\":0,\"captureVolMin\":0,\"captureVolMinDB\":-127.5,\"captureVolumes\":[{\"channel\":0,\"dB\":-32.5,\"level\":190},{\"channel\":1,\"dB\":-32.5,\"level\":190}],\"hasCaptureSwitch\":0,\"hasCaptureSwitchExclusive\":0,\"hasCaptureSwitchJoined\":0,\"hasCaptureVolume\":1,\"hasCaptureVolumeJoined\":0,\"hasCommonSwitch\":0,\"hasCommonVolume\":1,\"hasPlaybackSwitch\":0,\"hasPlaybackSwitchJoined\":0,\"hasPlaybackVolume\":1,\"hasPlaybackVolumeJoined\":0,\"index\":0,\"isCaptureEnum\":0,\"isCaptureMono\":0,\"isEnum\":0,\"isPlaybackEnum\":0,\"isPlaybackMono\":0,\"name\":\"DAC 2 3\",\"playbackVolMax\":255,\"playbackVolMaxDB\":0,\"playbackVolMin\":0,\"playbackVolMinDB\":-127.5,\"playbackVolumes\":[{\"channel\":0,\"dB\":-32.5,\"level\":190},{\"channel\":1,\"dB\":-32.5,\"level\":190}]}\n"
+     ]
+    },
+    "id": 10
+   }
+  },
+  {
+   "t": 3237,
+   "conn": "listener",
+   "push": {
+    "jsonrpc": "2.0",
+    "method": "MixerBase.clientSync",
+    "params": {
+     "args": [
+      "{\"captureVolMax\":255,\"captureVolMaxDB\":0,\"captureVolMin\":0,\"captureVolMinDB\":-127.5,\"captureVolumes\":[{\"channel\":0,\"dB\":-32.5,\"level\":190},{\"channel\":1,\"dB\":-32.5,\"level\":190}],\"hasCaptureSwitch\":0,\"hasCaptureSwitchExclusive\":0,\"hasCaptureSwitchJoined\":0,\"hasCaptureVolume\":1,\"hasCaptureVolumeJoined\":0,\"hasCommonSwitch\":0,\"hasCommonVolume\":1,\"hasPlaybackSwitch\":0,\"hasPlaybackSwitchJoined\":0,\"hasPlaybackVolume\":1,\"hasPlaybackVolumeJoined\":0,\"index\":0,\"isCaptureEnum\":0,\"isCaptureMono\":0,\"isEnum\":0,\"isPlaybackEnum\":0,\"isPlaybackMono\":0,\"name\":\"DAC 4 5\",\"playbackVolMax\":255,\"playbackVolMaxDB\":0,\"playbackVolMin\":0,\"playbackVolMinDB\":-127.5,\"playbackVolumes\":[{\"channel\":0,\"dB\":-32.5,\"level\":190},{\"channel\":1,\"dB\":-32.5,\"level\":190}]}\n"
+     ]
+    },
+    "id": 11
+   }
+  },
+  {
+   "t": 3237,
+   "conn": "listener",
+   "push": {
+    "jsonrpc": "2.0",
+    "method": "MixerBase.clientSync",
+    "params": {
+     "args": [
+      "{\"captureVolMax\":255,\"captureVolMaxDB\":0,\"captureVolMin\":0,\"captureVolMinDB\":-127.5,\"captureVolumes\":[{\"channel\":0,\"dB\":-32.5,\"level\":190},{\"channel\":1,\"dB\":-32.5,\"level\":190}],\"hasCaptureSwitch\":0,\"hasCaptureSwitchExclusive\":0,\"hasCaptureSwitchJoined\":0,\"hasCaptureVolume\":1,\"hasCaptureVolumeJoined\":0,\"hasCommonSwitch\":0,\"hasCommonVolume\":1,\"hasPlaybackSwitch\":0,\"hasPlaybackSwitchJoined\":0,\"hasPlaybackVolume\":1,\"hasPlaybackVolumeJoined\":0,\"index\":0,\"isCaptureEnum\":0,\"isCaptureMono\":0,\"isEnum\":0,\"isPlaybackEnum\":0,\"isPlaybackMono\":0,\"name\":\"DAC 6 7\",\"playbackVolMax\":255,\"playbackVolMaxDB\":0,\"playbackVolMin\":0,\"playbackVolMinDB\":-127.5,\"playbackVolumes\":[{\"channel\":0,\"dB\":-32.5,\"level\":190},{\"channel\":1,\"dB\":-32.5,\"level\":190}]}\n"
+     ]
+    },
+    "id": 12
+   }
+  }
+ ]
+}

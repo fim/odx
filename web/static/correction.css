@@ -1,0 +1,100 @@
+/* Tune 2 · Speaker correction (board 05): settings on the left, the preview and the install review on the right. */
+
+.card > .eyebrow { margin-bottom: 14px; }
+.corr-stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.hint.small, .small { font-size: 13px; margin: 0; }
+.lbl .ch-dot { vertical-align: 1px; }
+
+.check { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: start; font-weight: 600; font-size: 15px; cursor: pointer; }
+.check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.check .tile-sub { grid-column: 2; font-weight: 400; line-height: 1.45; }
+
+.unit-inp { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.unit-inp .inp { flex: 1; min-width: 0; }
+.unit-inp > span { font-size: 13px; color: var(--text-2); flex: none; }
+.gate-row { display: grid; grid-template-columns: minmax(0, 8rem) 1fr; gap: 12px; align-items: center; }
+.gate-readout { font-size: 13px; color: var(--text-2); line-height: 1.4; }
+.gate-readout b { font-family: var(--mono); color: var(--text); font-weight: 500; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.grid3 .inp { padding: 0 8px; }
+#corr-smooth { display: flex; width: 100%; }
+#corr-smooth button { padding: 0 4px; font-family: var(--mono); font-size: 12px; }
+
+.fir { margin-top: 18px; border-top: 1px solid var(--line-soft); padding-top: 14px; }
+.fir summary { cursor: pointer; font-size: 14px; color: var(--text-2); }
+.fir summary:hover { color: var(--text); }
+.fir form { margin-top: 14px; }
+
+.seg-pair { display: flex; gap: 8px; flex-wrap: wrap; }
+.corr-plot { height: 340px; margin-top: 14px; background: var(--raised); border-radius: var(--r-lg); }
+.corr-plot canvas { display: block; width: 100%; height: 100%; }
+#plot .grid line { stroke: var(--line); stroke-width: 1; }
+#plot .grid text { fill: var(--text-3); font: 500 11px var(--font); }
+#plot .zero { stroke: var(--line-muted); stroke-width: 1; }
+#plot .low { stroke-dasharray: 4 4; stroke-width: 1; }
+#plot .low-label { font: 500 11px var(--font); }
+#plot .trace { fill: none; stroke-width: 2; stroke-linejoin: round; }
+#plot .trace.measured { stroke: var(--text-3); stroke-width: 1.4; }
+#plot .trace.compare { stroke-dasharray: 6 4; stroke-width: 1.6; }
+#plot .l { stroke: var(--left); }
+#plot text.l { fill: var(--left); stroke: none; }
+#plot rect.band.l { fill: rgba(245, 165, 36, 0.06); stroke: none; }
+#plot .r { stroke: var(--right); }
+#plot text.r { fill: var(--right); stroke: none; }
+#plot rect.band.r { fill: rgba(108, 180, 255, 0.06); stroke: none; }
+#plot polyline.trace { fill: none; }
+.plot-legend .measured { color: var(--text-3); }
+.plot-legend .l { color: var(--left); }
+.plot-legend .r { color: var(--right); }
+.plot-legend i.dashed { border-top-style: dashed; }
+
+/* The speaker at 1 m or the room at the seat: one page, two sets of settings. */
+body[data-mode="room"] .speaker-only, body:not([data-mode="room"]) .room-only { display: none !important; }
+.mode-seg { display: flex; width: 100%; margin-bottom: 16px; }
+.mode-seg button { flex: 1 1 0; min-width: 0; white-space: normal; line-height: 1.25; padding: 6px 8px; }
+body[data-mode="room"] #limits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lbl .opt { font-weight: 400; color: var(--text-3); }
+.sel.multi { height: auto; padding: 4px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.grid2 .inp { padding: 0 8px; }
+.room-info { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-2); line-height: 1.45; }
+.room-info:empty { display: none; }
+.room-info b { font-family: var(--mono); font-weight: 500; color: var(--text); }
+
+.compare-row { display: grid; grid-template-columns: minmax(0, 20rem) 1fr; gap: 6px 16px; align-items: end; margin-top: 16px; }
+.compare-row .hint { padding-bottom: 12px; }
+
+/* Listen before installing: two large keys, as Compare's, so which one plays is never in doubt. */
+.aud-idle, .aud-live { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.aud-live[hidden], .aud-idle[hidden] { display: none; }
+.aud-bank { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.aud-key {
+  font: inherit; cursor: pointer; border-radius: var(--r-xl); border: 1px solid var(--line-strong); background: var(--raised);
+  color: var(--text); min-height: 108px; padding: 12px; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 6px; position: relative;
+}
+.aud-key:hover { border-color: var(--line-muted); }
+.aud-key[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-bg); box-shadow: inset 0 0 0 1px var(--accent); }
+.aud-key kbd { position: absolute; top: 8px; left: 8px; }
+.aud-label { font-size: 40px; font-weight: 700; line-height: 1; }
+.aud-name { font-size: 13px; color: var(--text-2); text-align: center; overflow-wrap: anywhere; }
+.aud-key[aria-pressed="true"] .aud-name { color: var(--text); }
+#plot .trace.target { stroke: var(--ok); stroke-width: 1.2; stroke-dasharray: 2 4; }
+.plot-legend .target { color: var(--ok); }
+.plot-legend i.dotted { border-top-style: dotted; }
+
+.install-row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.install-row .grow { flex: 1 1 14rem; }
+#corr-confirm { margin-top: 14px; }
+#confirm-list li { font-size: 14px; }
+#confirm-list b { color: var(--text); }
+
+@media (max-width: 40rem) {
+  .corr-plot { height: 260px; }
+  .compare-row { grid-template-columns: minmax(0, 1fr); }
+  .compare-row .hint { padding-bottom: 0; }
+  .seg-pair { width: 100%; }
+  .seg-pair .seg { flex: 1 1 100%; flex-wrap: nowrap; }
+  .gate-row { grid-template-columns: minmax(0, 1fr); }
+  .install-row .btn { width: 100%; }
+}

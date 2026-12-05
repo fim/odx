@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0E1013">
+<title>Listen · odx</title>
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="ds.css">
+<link rel="stylesheet" href="listen.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316191E'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23F5A524'/%3E%3C/svg%3E">
+<script type="module" src="listen.js"></script>
+<script type="module" src="shell.js"></script>
+</head>
+<body data-online="false" data-muted="false">
+<header class="bar">
+  <p id="conn" class="conn"><span class="lamp" aria-hidden="true"></span><span id="conn-text">Connecting</span></p>
+</header>
+
+<main class="page listen">
+  <p id="blind-banner" class="blind-note" hidden>A blind test is running: what is playing stays hidden until it ends. <a href="compare.html">Open the test</a></p>
+
+  <div class="listen-grid">
+    <section class="card vol-card" aria-labelledby="vol-label">
+      <div class="card-head">
+        <h2 id="vol-label" class="eyebrow">Volume</h2>
+        <span id="ceiling" class="chip" title="The gateway refuses anything louder (serve --max-volume)">Ceiling <strong>–</strong></span>
+      </div>
+      <div class="vol-head">
+        <div class="vol-num">
+          <output id="vol-readout" class="readout mono" for="fader" aria-live="polite"><span class="num">–</span><span class="unit">dB</span></output>
+          <p id="vol-state" class="vol-state">Waiting for the unit</p>
+        </div>
+        <div class="input-meters" aria-label="Input level">
+          <div class="meter-row"><span class="mono ch-l">L</span><div class="lvl" role="meter" data-meter="in-0" aria-label="Input left level" aria-valuemin="-80" aria-valuemax="0" aria-valuenow="-120"><i></i></div><span class="mono meter-value" data-meter-value="in-0">–</span></div>
+          <div class="meter-row"><span class="mono ch-r">R</span><div class="lvl r" role="meter" data-meter="in-1" aria-label="Input right level" aria-valuemin="-80" aria-valuemax="0" aria-valuenow="-120"><i></i></div><span class="mono meter-value" data-meter-value="in-1">–</span></div>
+        </div>
+      </div>
+      <div id="fader" class="fader" data-writes="level" role="slider" tabindex="0" aria-labelledby="vol-label"
+           aria-valuemin="-127.5" aria-valuemax="-30" aria-valuenow="-127.5">
+        <div class="groove"><div class="fill" aria-hidden="true"></div><div class="cap" aria-hidden="true"></div></div>
+        <div class="ticks mono" aria-hidden="true"></div>
+      </div>
+      <div class="vol-buttons">
+        <button id="vol-down" class="btn" type="button" data-writes="level" aria-label="Volume down 1 dB">−</button>
+        <button id="mute" class="btn mute" type="button" data-writes="level" aria-pressed="false"><span class="mute-label">Mute</span></button>
+        <button id="vol-up" class="btn" type="button" data-writes="level" aria-label="Volume up 1 dB">+</button>
+      </div>
+      <div class="well now">
+        <div class="now-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12h3l3-7 4 14 3-7h5"/></svg></div>
+        <div class="now-text">
+          <div id="now-source" class="now-title">–</div>
+          <p id="np" class="np">Nothing playing</p>
+        </div>
+        <div class="transport">
+          <button class="btn" type="button" data-writes="stream" data-stream="prev" aria-label="Previous track"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+          <button class="btn" type="button" data-writes="stream" data-stream="toggle" aria-label="Play or pause"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg></button>
+          <button class="btn" type="button" data-writes="stream" data-stream="next" aria-label="Next track"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+        </div>
+      </div>
+      <p class="live-link"><a href="live.html">Live response</a>: play a track through the streamer and watch the room's response while you listen.</p>
+    </section>
+
+    <div class="listen-side">
+      <section class="card src-card" aria-labelledby="src-h">
+        <div class="card-head">
+          <h2 id="src-h" class="eyebrow">Source</h2>
+          <button id="rename-open" class="link-btn" type="button" aria-expanded="false" aria-controls="rename">Rename an input</button>
+        </div>
+        <form id="rename" class="rename" hidden>
+          <label class="fld"><span class="lbl">Input</span><select id="rename-source" class="sel"></select></label>
+          <label class="fld"><span class="lbl">Name shown here</span><input id="rename-label" class="inp" type="text" maxlength="32" autocomplete="off" spellcheck="false" placeholder="e.g. TV"></label>
+          <div class="review-actions">
+            <button id="rename-save" class="btn primary" type="submit">Save name</button>
+            <button id="rename-clear" class="btn" type="button">Use the usual name</button>
+          </div>
+        </form>
+        <div id="sources" class="sources"></div>
+      </section>
+    </div>
+
+    <section class="card snd-card" aria-labelledby="snd-h">
+      <div class="card-head">
+        <h2 id="snd-h" class="eyebrow">Sound</h2>
+        <a href="compare.html">Compare options</a>
+      </div>
+      <p id="snd-hidden" class="hint" hidden>Hidden while the blind test runs.</p>
+      <div class="snd-grid blind-hide">
+        <div class="well snd">
+          <div class="snd-top">
+            <label for="profile-pick" class="snd-name">Speaker correction</label>
+            <button id="profile-notes-btn" class="info-btn" type="button" aria-haspopup="dialog" aria-label="Notes on this profile"><span aria-hidden="true">i</span><span class="info-count"></span></button>
+            <button id="corr-switch" class="switch" type="button" data-writes="profile" role="switch" aria-checked="false" aria-label="Speaker correction on"></button>
+          </div>
+          <p id="corr-what" class="snd-what">Corrects the speakers themselves: their response and timing, measured at 1 m with the room cut out. Below, each speaker at 1 m as measured (thin) and through the correction playing (bold).</p>
+          <select id="profile-pick" class="sel" data-writes="profile"></select>
+          <svg id="corr-curve" class="snd-curve" role="img" aria-label="Each speaker at 1 m, measured and through the correction; left in amber, right in blue"></svg>
+          <p id="corr-empty" class="lbl snd-empty" hidden>No 1 m speaker sweeps yet: <a href="measure.html?job=speaker">measure them in Tune › Speaker</a> to see what the correction does.</p>
+          <p class="lbl snd-foot"><span id="corr-note"></span> <a href="correction.html">Edit</a></p>
+          <p id="corr-legend" class="lbl snd-legend"></p>
+          <div id="profile-review" class="review" hidden></div>
+        </div>
+        <div class="well snd">
+          <div class="snd-top">
+            <label for="eq-pick" class="snd-name">Room EQ</label>
+            <button id="set-notes-btn" class="info-btn" type="button" aria-haspopup="dialog" aria-label="Notes on this EQ set"><span aria-hidden="true">i</span><span class="info-count"></span></button>
+            <button id="eq-switch" class="switch" type="button" data-writes="tone" role="switch" aria-checked="false" aria-label="Room EQ on"></button>
+          </div>
+          <p id="eq-what" class="snd-what">Corrects the room at your seat: cuts the bass modes and shapes the response toward a target curve. Below, the seat as measured with the EQ off (thin) and through the EQ playing (bold).</p>
+          <select id="eq-pick" class="sel" data-writes="tone"></select>
+          <svg id="eq-curve" class="snd-curve" role="img" aria-label="The seat, measured and through the room EQ; left in amber, right in blue"></svg>
+          <p id="eq-empty" class="lbl snd-empty" hidden>No seat sweeps yet: <a href="measure.html?job=room">measure the seat in Tune › Room</a> to see what the EQ does.</p>
+          <p class="lbl snd-foot"><span id="eq-note"></span> <a href="roomeq.html">Edit</a></p>
+          <p id="eq-legend" class="lbl snd-legend"></p>
+          <div id="eq-review" class="review" hidden></div>
+        </div>
+      </div>
+      <dialog id="profile-notes-dlg" class="dlg notes-dlg" aria-label="Notes on this profile"><div id="profile-notes"></div><form method="dialog"><button class="btn small">Close</button></form></dialog>
+      <dialog id="set-notes-dlg" class="dlg notes-dlg" aria-label="Notes on this EQ set"><div id="set-notes"></div><form method="dialog"><button class="btn small">Close</button></form></dialog>
+    </section>
+
+    <section class="card out-card blind-hide" aria-labelledby="out-h">
+      <div class="card-head">
+        <div class="out-title"><h2 id="out-h" class="eyebrow">Outputs</h2> <span id="out-summary" class="lbl"></span></div>
+        <a class="btn" href="system.html#outputs-panel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Edit in Library</a>
+      </div>
+      <div id="out-groups" class="out-groups" data-meters></div>
+      <p class="lbl out-more"><a href="system.html">Profiles, EQ bands and unit details</a> are in Library › System.</p>
+    </section>
+  </div>
+</main>
+
+<div id="notice" class="notice" role="alert" hidden></div>
+</body>
+</html>

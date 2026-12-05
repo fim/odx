@@ -1,0 +1,140 @@
+/* Live response (live.html): one large graph is the page; everything else stays out of its way. */
+.note { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--text-2); max-width: 70ch; }
+.with-unit { display: flex; align-items: center; gap: 8px; }
+.with-unit span { color: var(--text-2); font-size: 13px; }
+.check { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; color: var(--text-2); cursor: pointer; }
+.check input { accent-color: var(--accent); }
+
+.lv-status { margin: 6px 0 0; color: var(--text-2); font-size: 14px; min-height: 1.5em; }
+.lv-status[data-locked="true"]::before {
+  content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%;
+  background: var(--ok); vertical-align: 1px; animation: lv-pulse 2s ease-in-out infinite;
+}
+@keyframes lv-pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .lv-status[data-locked="true"]::before { animation: none; } }
+
+/* A browser microphone away from the running measurement: the wait, and the way to resume it. */
+.lv-away { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 10px; }
+.lv-away[hidden] { display: none; }
+.lv-away p { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text); font-variant-numeric: tabular-nums; }
+.lv-away p::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+
+.lv-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+@media (max-width: 64rem) { .lv-layout { grid-template-columns: minmax(0, 1fr); } }
+
+.lv-graph { padding: 16px 16px 12px; }
+.lv-tools { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 10px; }
+.lv-readout { margin-left: auto; font-size: 12px; color: var(--text-2); min-height: 1.4em; text-align: right; }
+.lv-readout b { color: var(--text); font-weight: 500; }
+.lv-readout i { font-style: normal; display: inline-block; width: 10px; height: 2px; margin: 0 4px 3px 10px; vertical-align: middle; }
+
+.lv-plot { position: relative; background: var(--raised); border-radius: var(--r-md); }
+#plot { display: block; width: 100%; height: auto; cursor: crosshair; touch-action: pan-y; }
+#plot .g-oct { stroke: var(--line-soft); stroke-width: 1; }
+#plot .g-dec { stroke: var(--line-strong); stroke-width: 1; }
+#plot .g-val { stroke: var(--line-soft); stroke-width: 1; }
+#plot .g-zero { stroke: var(--line-muted); stroke-width: 1; }
+#plot .t-x, #plot .t-y { fill: var(--text-3); font: 11px var(--mono); }
+#plot .t-x { text-anchor: middle; }
+#plot .t-y { text-anchor: end; }
+#plot path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+#plot .c-live { stroke-width: 2.6; }
+#plot .c-state { stroke-width: 1.4; opacity: 0.9; }
+#plot .faint { stroke-dasharray: 3 4; opacity: 0.32; }
+#plot .cursor { stroke: var(--text-3); stroke-width: 1; }
+
+.lv-timeline { display: block; width: 100%; height: auto; margin-top: 8px; }
+.lv-timeline .seg-bar { opacity: 0.85; }
+.lv-timeline .seg-bar.off { opacity: 0.25; }
+.lv-timeline .vol { stroke: var(--text); stroke-width: 1.5; }
+.lv-timeline .now { stroke: var(--accent); stroke-width: 2; }
+.lv-timeline text { fill: var(--text-3); font: 11px var(--mono); }
+
+.lv-key { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; font-size: 12px; color: var(--text-3); max-width: none; }
+.lv-key > span { flex: 0 1 auto; }
+.lv-key > span:last-child { flex: 1 1 24ch; }
+.key-solid, .key-faint { display: inline-block; width: 22px; height: 0; border-top: 2.5px solid var(--text-2); margin-right: 8px; vertical-align: middle; }
+.key-faint { border-top-style: dashed; opacity: 0.45; }
+
+.lv-side { display: grid; gap: 16px; }
+.lv-side .card { padding: 16px; }
+.lv-side .card-title { margin: 0 0 10px; }
+.lv-side .fld { margin-top: 12px; }
+.lv-side .seg { width: 100%; }
+.lv-side .seg button { flex: 1; }
+#lv-start { width: 100%; margin-top: 14px; }
+
+.lv-crumbs { display: flex; flex-wrap: wrap; gap: 2px 4px; font-size: 13px; color: var(--text-3); }
+.lv-crumbs button { background: none; border: 0; padding: 2px 4px; color: var(--link); font: inherit; cursor: pointer; border-radius: var(--r-xs); }
+.lv-crumbs button:hover { color: var(--link-hover); }
+.lv-crumbs span { color: var(--text-2); padding: 2px 0; }
+.lv-music { list-style: none; margin: 8px 0 0; padding: 4px; max-height: 260px; overflow: auto; background: var(--raised); border-radius: var(--r-md); }
+.lv-music button {
+  display: flex; width: 100%; align-items: baseline; gap: 8px; padding: 7px 10px; border: 0; border-radius: var(--r-sm);
+  background: none; color: var(--text); font: inherit; font-size: 14px; text-align: left; cursor: pointer;
+}
+.lv-music button:hover { background: var(--control); }
+.lv-music button[aria-pressed="true"] { background: var(--accent-bg); box-shadow: inset 2px 0 0 var(--accent); }
+.lv-music .dir::before { content: "▸"; color: var(--text-3); }
+.lv-music .size { margin-left: auto; color: var(--text-3); font: 12px var(--mono); white-space: nowrap; }
+.lv-music .name { overflow-wrap: anywhere; }
+
+.lv-states { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.lv-states li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 8px 10px; border-radius: var(--r-md); background: var(--raised); }
+.lv-states li[data-current="true"] { box-shadow: inset 2px 0 0 var(--ok); }
+.lv-states .overlay {
+  width: 22px; height: 22px; border-radius: var(--r-xs); border: 2px solid var(--swatch); background: transparent; cursor: pointer; padding: 0;
+}
+.lv-states .overlay[aria-pressed="true"] { background: var(--swatch); }
+.lv-states .label { font-size: 14px; overflow-wrap: anywhere; }
+.lv-states .secs { font: 12px var(--mono); color: var(--text-2); }
+.lv-states .meta { grid-column: 2 / -1; font-size: 12px; color: var(--text-3); }
+.lv-states .meta a { color: var(--link); }
+
+/* The verdict: three questions side by side (is the measurement good, is the response on target, did the EQ do what
+   it was designed to), each led by its answer; one column on a phone. */
+.lv-main { display: grid; gap: 16px; min-width: 0; }
+.lv-verdict { padding: 16px; }
+.lv-verdict[hidden] { display: none; }
+.lv-verdict-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
+.lv-verdict-head .card-title { margin: 0; }
+.lv-for { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); min-width: 0; max-width: 100%; }
+.lv-for[hidden] { display: none; }
+.lv-for .sel { max-width: 22rem; min-width: 0; }
+.lv-verdict-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lv-q { min-width: 0; padding: 0 18px; border-left: 1px solid var(--line); }
+.lv-q:first-child { padding-left: 0; border-left: 0; }
+.lv-q:last-child { padding-right: 0; }
+@media (max-width: 52rem) {
+  .lv-verdict-cols { grid-template-columns: minmax(0, 1fr); }
+  .lv-q, .lv-q:first-child, .lv-q:last-child { padding: 14px 0 0; border-left: 0; border-top: 1px solid var(--line); margin-top: 14px; }
+  .lv-q:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+}
+.lv-q h3 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.lv-answer { margin: 0; font-size: 15px; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
+.lv-answer.muted { color: var(--text-2); font-size: 14px; }
+.lv-facts { margin: 12px 0 0; display: grid; gap: 6px; font-size: 13px; line-height: 1.45; }
+.lv-facts > div { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); gap: 8px; }
+.lv-facts > div[hidden] { display: none; }
+.lv-facts dt { color: var(--text-3); }
+.lv-facts dd { margin: 0; color: var(--text-2); overflow-wrap: anywhere; }
+.lv-facts dd b { color: var(--text); font-weight: 500; }
+.lv-q .note a { color: var(--link); }
+.lv-q .note a:hover { color: var(--link-hover); }
+
+.lv-effect + .lv-effect { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line-soft); }
+.lv-effect .pair { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 6px; font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
+.lv-effect table { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 13px; }
+.lv-effect th { text-align: right; font-weight: 500; color: var(--text-3); padding: 0 0 4px 8px; }
+.lv-effect td { text-align: right; padding: 3px 0 3px 8px; font: 12px var(--mono); color: var(--text); border-top: 1px solid var(--line-soft); white-space: nowrap; }
+.lv-effect th:first-child, .lv-effect td:first-child { text-align: left; padding-left: 0; }
+.lv-effect td:last-child { font-family: var(--font); color: var(--text-2); }
+.lv-effect td[data-v="ok"] { color: var(--ok); }
+.lv-effect td[data-v="off"] { color: var(--danger); }
+.lv-effect td[data-v="partly"] { color: var(--accent); }
+#ve-eq { margin-top: 14px; }
+#ve-eq[hidden] { display: none; }
+
+/* The target and its tolerance band on the plot, under the curves. */
+#plot .tgt { stroke: var(--ok); stroke-width: 1.4; stroke-dasharray: 6 4; opacity: 0.8; }
+#plot .tgt-band { fill: var(--ok); fill-opacity: 0.08; stroke: none; }

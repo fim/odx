@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0E1013">
+<title>Sound &amp; unit · odx</title>
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ds.css">
+<link rel="stylesheet" href="sound.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316191E'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23F5A524'/%3E%3C/svg%3E">
+<script type="module" src="shell.js"></script>
+<script type="module" src="sound.js"></script>
+</head>
+<body data-online="false" data-blind="false">
+<main class="page" id="main">
+  <div class="page-head">
+    <div>
+      <h1>Sound &amp; unit</h1>
+      <p id="page-sub">Everything that shapes the sound and everything stored, in one inventory. Play shows what changes before anything is sent, and the notice that follows can undo it.</p>
+    </div>
+  </div>
+  <p id="blind-banner" class="inv-blind" hidden>A blind test is in progress: what plays stays hidden until it ends. <a href="compare.html">Open the test</a></p>
+
+  <div class="inv-layout">
+    <nav class="inv-index" aria-label="Sections">
+      <label class="inv-jump fld"><span class="lbl">Jump to</span>
+        <select id="jump" class="sel"></select>
+      </label>
+      <ol id="index"></ol>
+    </nav>
+
+    <div class="inv-sections">
+      <section class="card inv-sec" id="profiles" aria-labelledby="profiles-h" data-title="Correction profiles">
+        <div class="inv-head">
+          <h2 id="profiles-h">Correction profiles</h2>
+          <p class="hint">The speaker correction, stored on the unit. Play switches to one after showing what changes. Delete cannot be undone; a profile's notes are kept as orphaned notes below.</p>
+        </div>
+        <p id="profiles-blind" class="inv-blind" hidden>A blind test is in progress: the profiles stay hidden until it ends. <a href="compare.html">Open the test</a></p>
+        <ul id="profile-rows" class="rows" aria-label="Profiles"></ul>
+        <div id="profile-notes" class="blind-hide inv-notes"></div>
+        <details class="inv-add" id="profile-import-box">
+          <summary>Import a profile file</summary>
+          <form id="profile-import" class="inv-form" novalidate>
+            <label class="fld"><span class="lbl">File (.deqx-profile.json)</span><input id="profile-file" class="inp" type="file" accept=".json,application/json"></label>
+            <label class="fld"><span class="lbl">Name on the unit</span><input id="profile-import-name" class="inp" type="text" autocomplete="off" spellcheck="false"></label>
+            <button class="btn primary" type="submit" id="profile-import-go" data-writes="profile">Import</button>
+            <p class="hint inv-wide">Filters are checked first: tweeter outputs must keep their high-pass, and no output may boost more than 12 dB. Importing does not switch to it.</p>
+          </form>
+        </details>
+      </section>
+
+      <section class="card inv-sec" id="sets" aria-labelledby="sets-h" data-title="EQ sets">
+        <div class="inv-head">
+          <h2 id="sets-h">EQ sets</h2>
+          <p class="hint">Room EQ band sets saved on this gateway. Play writes one to the playing profile's EQ after showing the bands that change.</p>
+        </div>
+        <div class="inv-eq blind-hide">
+          <p id="eq-state" class="inv-eq-state" aria-live="polite"></p>
+          <button id="eq-power" class="btn" type="button" data-writes="tone">Turn the EQ off…</button>
+          <a class="btn quiet" href="roomeq.html">Open Room EQ</a>
+        </div>
+        <ul id="set-rows" class="rows" aria-label="EQ sets"></ul>
+        <div id="set-notes" class="blind-hide inv-notes"></div>
+        <details class="inv-add blind-hide" id="set-save-box">
+          <summary>Save the EQ on the unit as a set</summary>
+          <form id="set-save" class="inv-form" novalidate>
+            <label class="fld"><span class="lbl">Set name</span><input id="set-save-name" class="inp" type="text" maxlength="64" autocomplete="off" spellcheck="false"></label>
+            <button class="btn primary" type="submit" id="set-save-go">Save</button>
+          </form>
+        </details>
+      </section>
+
+      <section class="card inv-sec" id="bands" aria-labelledby="bands-h" data-title="EQ on the unit">
+        <div class="inv-head inv-head-row">
+          <div>
+            <h2 id="bands-h" class="blind-hide">EQ on the unit</h2>
+            <p class="hint blind-hide">The bands the playing profile has now. Edits are a draft: nothing is sent until you review them.</p>
+          </div>
+          <button id="edit-bands" class="btn small blind-hide" type="button" aria-pressed="false">Edit bands</button>
+        </div>
+        <p class="inv-blind blind-show">Hidden while the blind test runs.</p>
+        <div class="table-wrap blind-hide">
+          <table class="tbl bands-tbl" id="bands-table">
+            <thead><tr><th scope="col">Frequency</th><th scope="col">Gain</th><th scope="col">Q</th><th scope="col">Channel</th><th scope="col"><span class="sr-only">Remove</span></th></tr></thead>
+            <tbody id="bands-body"></tbody>
+          </table>
+        </div>
+        <div id="bands-edit" class="bands-edit blind-hide" hidden>
+          <form id="band-add" class="inv-form band-add" novalidate>
+            <label class="fld"><span class="lbl">Frequency (Hz)</span><input class="inp" name="fc" type="number" min="10" max="24000" step="any" required value="1000"></label>
+            <label class="fld"><span class="lbl">Gain (dB)</span><input class="inp" name="db" type="number" min="-24" max="24" step="0.1" required value="0"></label>
+            <label class="fld"><span class="lbl">Q</span><input class="inp" name="q" type="number" min="0.1" max="30" step="0.01" required value="1"></label>
+            <label class="fld"><span class="lbl">Channel</span><select class="sel" name="ch"><option value="">Both</option><option value="L">Left</option><option value="R">Right</option></select></label>
+            <button type="submit" class="btn">Add band</button>
+          </form>
+          <div class="inv-form rew-import">
+            <label class="fld"><span class="lbl">From REW or Equalizer APO, for</span><select id="rew-channel" class="sel" aria-label="Channel for the imported filters"><option value="">As in the file</option><option value="L">Left</option><option value="R">Right</option></select></label>
+            <label class="btn quiet">Read filter settings…<input id="rew-file" type="file" accept=".txt,text/plain" hidden></label>
+          </div>
+          <div class="bands-bar">
+            <p id="bands-changes" class="lbl" aria-live="polite">No changes yet.</p>
+            <button id="bands-review" class="btn primary" type="button" data-writes="tone" disabled>Review and send…</button>
+            <button id="bands-discard" class="btn quiet" type="button">Discard</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card inv-sec" id="outputs" aria-labelledby="outputs-h" data-title="Outputs">
+        <div class="inv-head inv-head-row">
+          <div>
+            <h2 id="outputs-h" class="blind-hide">Outputs</h2>
+            <p class="hint blind-hide" id="out-hint">Trim, mute, polarity and delay for each speaker output, with its level. Locked so that nothing changes by accident: unlock to edit, and each change is sent as you make it.</p>
+          </div>
+          <button id="edit-outputs" class="btn small blind-hide" type="button" data-writes="tone" aria-pressed="false">Unlock to edit</button>
+        </div>
+        <p class="inv-blind blind-show">Hidden while the blind test runs.</p>
+        <div class="table-wrap blind-hide" data-meters>
+          <table class="tbl outputs-tbl">
+            <thead><tr><th scope="col">Output</th><th scope="col">Trim</th><th scope="col">Mute</th><th scope="col">Polarity</th><th scope="col">Delay</th><th scope="col">Level</th></tr></thead>
+            <tbody id="outputs-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card inv-sec" id="inputs" aria-labelledby="inputs-h" data-title="Input names">
+        <div class="inv-head">
+          <h2 id="inputs-h">Input names</h2>
+          <p class="hint">Your names live on this gateway and show on every page and in the CLI. The unit's front panel keeps its own.</p>
+        </div>
+        <ul id="input-rows" class="rows" aria-label="Inputs"></ul>
+      </section>
+
+      <section class="card inv-sec" id="groups" aria-labelledby="groups-h" data-title="Measurement groups">
+        <div class="inv-head">
+          <h2 id="groups-h">Measurement groups</h2>
+          <p class="hint">Mic positions around the seat, averaged for room EQ. The first sweep on each side is the centre.</p>
+        </div>
+        <ul id="group-rows" class="rows" aria-label="Groups"></ul>
+      </section>
+
+      <section class="card inv-sec" id="cals" aria-labelledby="cals-h" data-title="Microphone calibrations">
+        <div class="inv-head">
+          <h2 id="cals-h">Microphone calibrations</h2>
+          <p class="hint">The 0° file is for a mic aimed at the speaker, the 90° file for one aimed at the ceiling at the seat.</p>
+        </div>
+        <ul id="cal-rows" class="rows" aria-label="Calibrations"></ul>
+        <details class="inv-add">
+          <summary>Add a calibration file</summary>
+          <form id="cal-add" class="inv-form" novalidate>
+            <label class="fld"><span class="lbl">File (UMIK-1 or REW .txt)</span><input id="cal-file" class="inp" type="file" accept=".txt,.cal,.frd,text/plain"></label>
+            <label class="fld"><span class="lbl">Angle</span>
+              <select id="cal-angle" class="sel"><option value="">From the file name</option><option value="0">0° (at the speaker)</option><option value="90">90° (at the ceiling)</option></select>
+            </label>
+            <button class="btn primary" type="submit" id="cal-go">Add</button>
+          </form>
+        </details>
+      </section>
+
+      <section class="card inv-sec" id="notes" aria-labelledby="notes-h" data-title="Favourites and notes">
+        <div class="inv-head">
+          <h2 id="notes-h">Favourites and notes</h2>
+          <p class="hint">Notes left by a profile, set, measurement or comparison that went away are kept here until you put them back or clear them.</p>
+        </div>
+        <p id="prefs-error" class="inv-blind" hidden></p>
+        <h3 class="inv-sub" id="orphans-h">Orphaned notes</h3>
+        <div class="inv-subhead"><p id="orphans-empty" class="hint">Nothing orphaned.</p><button id="orphans-clear" class="btn danger small" type="button" hidden>Clear all</button></div>
+        <ul id="orphan-rows" class="rows" aria-labelledby="orphans-h"></ul>
+        <h3 class="inv-sub" id="favs-h">Favourites</h3>
+        <p id="favs" class="inv-favs"></p>
+        <h3 class="inv-sub" id="noted-h">Notes</h3>
+        <ul id="note-rows" class="rows" aria-labelledby="noted-h"></ul>
+      </section>
+
+      <section class="card inv-sec" id="archived" aria-labelledby="archived-h" data-title="Archived measurements">
+        <div class="inv-head">
+          <h2 id="archived-h">Archived measurements</h2>
+          <p class="hint">Archived takes are hidden from the lists and pickers, never deleted.</p>
+        </div>
+        <p id="archived-text"></p>
+      </section>
+
+      <section class="card inv-sec" id="unit" aria-labelledby="unit-h" data-title="The unit">
+        <div class="inv-head">
+          <h2 id="unit-h">The unit</h2>
+          <p class="hint">Model, software, output and boards, read from the unit when you open them.</p>
+        </div>
+        <details id="unit-info">
+          <summary>Unit details</summary>
+          <dl id="info" class="kv"><div class="kv-row"><dt>Loading</dt><dd></dd></div></dl>
+        </details>
+      </section>
+
+      <section class="card inv-sec" id="data" aria-labelledby="data-h" data-title="Data and gateway">
+        <div class="inv-head">
+          <h2 id="data-h">Data and gateway</h2>
+          <p class="hint">Where this gateway keeps what it stores, and how other devices and AI clients reach it.</p>
+        </div>
+        <dl id="data-list" class="kv"></dl>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

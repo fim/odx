@@ -1,0 +1,432 @@
+{
+ "url": "ws://192.0.2.231:9001",
+ "recordedAt": "2026-10-19T09:48:55.257Z",
+ "handshake": {
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+   "system.listComponents": true,
+   "system.extension.dual-batch": true,
+   "StatusReport.getServerEpoch": true,
+   "StatusReport.call": true,
+   "StatusReport.fileChanged": true,
+   "StatusReport.logMessageWithCallingClass": true,
+   "StatusReport.logMessage": true,
+   "StatusReport.getServerEnvironment": true,
+   "StatusReport.getFreeSpace": true,
+   "StatusReport.readIPAddress": true,
+   "FileWatcher.watchFile": true,
+   "FileWatcher.fileChanged": true,
+   "Mixer.equals": true,
+   "Mixer.getCPtr": true,
+   "Mixer.open": true,
+   "Mixer.close": true,
+   "Mixer.attach": true,
+   "Mixer.registerMixer": true,
+   "Mixer.load": true,
+   "Mixer.openCard": true,
+   "Mixer.addElem": true,
+   "Mixer.scanMixer": true,
+   "Mixer.getState": true,
+   "Mixer.getElementState": true,
+   "Mixer.getElementIndex": true,
+   "Mixer.getElement": true,
+   "Mixer.setPlaybackVol": true,
+   "Mixer.setPlaybackChVol": true,
+   "Mixer.setPlaybackVolJSON": true,
+   "Mixer.setPlaybackChVolJSON": true,
+   "Mixer.setPlaybackVolDB": true,
+   "Mixer.setPlaybackChVolDB": true,
+   "Mixer.setPlaybackVolDBJSON": true,
+   "Mixer.setPlaybackChVolDBJSON": true,
+   "Mixer.setSwitch": true,
+   "Mixer.setSwitchJSON": true,
+   "Mixer.setPlaybackSwitch": true,
+   "Mixer.setPlaybackSwitchJSON": true,
+   "Mixer.setCaptureVol": true,
+   "Mixer.setCaptureVolJSON": true,
+   "Mixer.setCaptureChVolJSON": true,
+   "Mixer.setCaptureVolDB": true,
+   "Mixer.setCaptureChVolDB": true,
+   "Mixer.setCaptureVolDBJSON": true,
+   "Mixer.setCaptureChVolDBJSON": true,
+   "Mixer.setCaptureSwitch": true,
+   "Mixer.setCaptureSwitchJSON": true,
+   "FilterManager.call": true,
+   "FilterManager.setPEQInstance": true,
+   "FilterManager.getMixerRestoredProfileName": true,
+   "FilterManager.isMixerRestoreInFlight": true,
+   "FilterManager.waitForMixerSettled": true,
+   "FilterManager.getMixerStatePath": true,
+   "FilterManager.getCorrectionDeltasPath": true,
+   "FilterManager.getMeasurementChannelsSidecarPath": true,
+   "FilterManager.getAlignedBaselinePath": true,
+   "FilterManager.getLegacyAlignedBaselinePath": true,
+   "FilterManager.normalizeDelayValue": true,
+   "FilterManager.getDefaultDelayMap": true,
+   "FilterManager.getCurrentProfileName": true,
+   "FilterManager.getCurrentProfileBaseName": true,
+   "FilterManager.getActivePEQPath": true,
+   "FilterManager.getProfilePEQPath": true,
+   "FilterManager.readFileOrEmpty": true,
+   "FilterManager.parseMeasurementChannelCandidate": true,
+   "FilterManager.extractMeasurementChannelsFromDataPayload": true,
+   "FilterManager.readMeasurementChannelsSidecar": true,
+   "FilterManager.writeMeasurementChannelsSidecar": true,
+   "FilterManager.extractMeasurementChannelsFromMeasuredDataFile": true,
+   "FilterManager.getMeasurementPEQEnabledState": true,
+   "FilterManager.setMeasurementPEQEnabled": true,
+   "FilterManager.getMixerStateName": true,
+   "FilterManager.getTopLevelClosingLineIndex": true,
+   "FilterManager.getMixerControlBlocks": true,
+   "FilterManager.getDelayChannelFromControlName": true,
+   "FilterManager.isPersistedGainControlName": true,
+   "FilterManager.hasGainVolumeControls": true,
+   "FilterManager.extractPersistedGainMixerState": true,
+   "FilterManager.parseFirDelayMapFromMixerState": true,
+   "FilterManager.getNextMixerControlIndex": true,
+   "FilterManager.buildDelayControlBlock": true,
+   "FilterManager.mergeFirDelayMapIntoMixerState": true,
+   "FilterManager.buildFirDelayCsv": true,
+   "FilterManager.writeAtomicTextFile": true,
+   "FilterManager.parseXoverNumberArray": true,
+   "FilterManager.parseXoverChannelArray": true,
+   "FilterManager.unwrapXoverProfileSource": true,
+   "FilterManager.normalizeXoverProfileData": true,
+   "FilterManager.saveXoverFile": true,
+   "FilterManager.normalizeCorrectionDeltas": true,
+   "FilterManager.getCorrectionBandForChannel": true,
+   "FilterManager.buildZeroPaddingBreakdown": true,
+   "FilterManager.saveCorrectionDeltasFile": true,
+   "FilterManager.getWavSampleRate": true,
+   "FilterManager.buildCorrectionByChannelFromDelays": true,
+   "FilterManager.applyDelayToChannelData": true,
+   "FilterManager.applyCorrectionDeltasToLocalFIR": true,
+   "FilterManager.writeFirDelayCsv": true,
+   "FilterManager.loadProfileDelayMap": true,
+   "FilterManager.saveProfileDelayMap": true,
+   "FilterManager.syncProfileDelayCsv": true,
+   "FilterManager.setProfileChannelDelay": true,
+   "FilterManager.getProfileFirDelays": true,
+   "FilterManager.getCurrentProfileFirDelays": true,
+   "FilterManager.getProfileFirWavWithManualDelays": true,
+   "FilterManager.setCurrentProfileChannelDelay": true,
+   "FilterManager.syncCurrentProfileDelayCsv": true,
+   "FilterManager.saveCurrentProfileMixerState": true,
+   "FilterManager.getFilterFileList": true,
+   "FilterManager.populateMD5Sums": true,
+   "FilterManager.getFileMD5Sums": true,
+   "FilterManager.getCurrentMD5": true,
+   "FilterManager.getCurrentFilter": true,
+   "FilterManager.saveFile": true,
+   "FilterManager.saveFile2": true,
+   "FilterManager.saveFile3": true,
+   "FilterManager.saveStereoFile": true,
+   "FilterManager.saveStereoFirBypass": true,
+   "FilterManager.savePEQFiles": true,
+   "FilterManager.updateToFile": true,
+   "FilterManager.wipeFIRMeasure": true,
+   "FilterManager.updateRemotes": true,
+   "FilterManager.switchToFilter": true,
+   "FilterManager.switchToFilterSerialised": true,
+   "FilterManager.deleteFilter": true,
+   "FilterManager.duplicateFilter": true,
+   "FilterManager.renameFilter": true,
+   "FilterManager.getSHA256V2": true,
+   "FilterManager.checkCloudSHA256": true,
+   "FilterManager.checkExternalSHA256": true,
+   "FilterManager.externalToDeqx": true,
+   "FilterManager.resyncCloudDeqx": true,
+   "FilterManager.peqToDeqx": true,
+   "FilterManager.inferMeasurementChannelsFromFir": true,
+   "FilterManager.pullDeqxFiles": true,
+   "FilterManager._readUtf8IfExists": true,
+   "FilterManager._readBufferIfExists": true,
+   "FilterManager.pullDeqxProfileMeta": true,
+   "FilterManager.getZeroPaddingDiagnostics": true,
+   "FilterManager.ensureProfileMeasurementChannelMap": true,
+   "FilterManager.padArraysToSameLength": true,
+   "FilterManager.saveMeasuredData": true,
+   "FilterManager.getMeasuredData": true,
+   "FilterManager.saveVerificationData": true,
+   "FilterManager.getVerificationData": true,
+   "FilterManager.getVerificationDataSize": true,
+   "FilterManager.getVerificationDataChunk": true,
+   "FilterManager.isConvolverRunning": true,
+   "FilterManager.stopConvolver": true,
+   "FilterManager.startChirperServer": true,
+   "FilterManager.stopChirperServer": true,
+   "FilterManager.clearLeftoverMicSelection": true,
+   "FilterManager.restartConvolver": true,
+   "FilterManager.isValidProfileNameForImport": true,
+   "FilterManager.importProfileData": true,
+   "FilterManager.getDiagnosticData": true,
+   "FileSHA256.getFileList": true,
+   "FileSHA256.populateSHA256Sums": true,
+   "FileSHA256.getFileSHA256Sums": true,
+   "FileSHA256.getSHA256": true,
+   "FileSHA256.getExt": true,
+   "FileSHA256.getFileMatch": true,
+   "ParaEQServer.parseConfig": true,
+   "ParaEQServer.checkDeviceParams": true,
+   "ParaEQServer.jsonifyString": true,
+   "ParaEQServer.getFileNames": true,
+   "ParaEQServer.getProfileName": true,
+   "ParaEQServer.readFilters": true,
+   "ParaEQServer.getFilters": true,
+   "ParaEQServer.updateFilters": true,
+   "ParaEQServer.updateRemotes": true,
+   "ParaEQServer.refreshPEQ": true,
+   "FIFOWatcher.parseConfig": true,
+   "FIFOWatcher.getConfig": true,
+   "FIFOWatcher.resolveTilde": true,
+   "FIFOWatcher.server": true,
+   "FIFOWatcher.call": true,
+   "FIFOWatcher.setupFIFOWatcher": true
+  }
+ },
+ "calls": [
+  {
+   "method": "StatusReport.getServerEpoch",
+   "args": [],
+   "ms": 10,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": "4780-1792402886883-xl9s3nd1tvm"
+   }
+  },
+  {
+   "method": "StatusReport.getServerEnvironment",
+   "args": [],
+   "ms": 125,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": "prod"
+   }
+  },
+  {
+   "method": "StatusReport.getFreeSpace",
+   "args": [],
+   "ms": 68,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "result": ",Filesystem           1K-blocks      Used Available Use% Mounted on\n/dev/root               499284    214712    247876  46% /\n,"
+   }
+  },
+  {
+   "method": "StatusReport.readIPAddress",
+   "args": [],
+   "ms": 109,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 5,
+    "result": "192.0.2.231"
+   }
+  },
+  {
+   "method": "Mixer.getState",
+   "args": [],
+   "ms": 82,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 6,
+    "result": "[\n{\"name\":\"Master\",\n\"index\":0,\n\"hasCommonVolume\":1,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":1,\n\"hasPlaybackVolumeJoined\":1,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":1,\n\"hasCaptureVolumeJoined\":1,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolMax\":255\n,\"playbackVolMin\":0\n,\"playbackVolMaxDB\":0\n,\"playbackVolMinDB\":-127.5\n,\"captureVolMax\":255\n,\"captureVolMin\":0\n,\"captureVolMaxDB\":0\n,\"captureVolMinDB\":-127.5\n,\"playbackVolumes\":[\n{\"channel\": 0, \"level\":190, \"dB\":-32.5}\n]\n,\"captureVolumes\":[\n{\"channel\": 0, \"level\":59, \"dB\":-98}\n]\n},\n{\"name\":\"Master Mute\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":1,\n\"hasPlaybackSwitchJoined\":1,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolumes\":[\n{\"channel\": 0, \"switch\":0}\n]\n},\n{\"name\":\"I2S Input Selection\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":1,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"enums\":[\n{\"channel\": 0, \"name\":\"USB\", \"index\":\"1\"},\n{\"channel\": 1, \"name\":\"Analogue\", \"index\":\"127\"},\n{\"channel\": 2, \"name\":\"HDMI\", \"index\":\"127\"}\n]\n},\n{\"name\":\"AES Receiver Clock\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":1,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"enums\":[\n{\"channel\": 0, \"name\":\"Receiver Clock\", \"index\":\"1\"},\n{\"channel\": 1, \"name\":\"Master Clock\", \"index\":\"127\"}\n]\n},\n{\"name\":\"Analogue Input Selection\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":1,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"enums\":[\n{\"channel\": 0, \"name\":\"RCA\", \"index\":\"2\"},\n{\"channel\": 1, \"name\":\"XLR\", \"index\":\"127\"},\n{\"channel\": 2, \"name\":\"Mic\", \"index\":\"127\"},\n{\"channel\": 3, \"name\":\"Phono\", \"index\":\"127\"}\n]\n},\n{\"name\":\"Control\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":1,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"enums\":[\n{\"channel\": 0, \"name\":\"STREAMING\", \"index\":\"10\"},\n{\"channel\": 1, \"name\":\"RCA\", \"index\":\"127\"},\n{\"channel\": 2, \"name\":\"OPTICAL2\", \"index\":\"127\"},\n{\"channel\": 3, \"name\":\"XLR\", \"index\":\"127\"},\n{\"channel\": 4, \"name\":\"USB\", \"index\":\"127\"},\n{\"channel\": 5, \"name\":\"COAX\", \"index\":\"127\"},\n{\"channel\": 6, \"name\":\"PHONO\", \"index\":\"127\"},\n{\"channel\": 7, \"name\":\"OPTICAL1\", \"index\":\"127\"},\n{\"channel\": 8, \"name\":\"AES\", \"index\":\"127\"},\n{\"channel\": 9, \"name\":\"SPEAKER CALIBRATION\", \"index\":\"127\"},\n{\"channel\": 10, \"name\":\"EXIT SPEAKER CALIBRATION\", \"index\":\"127\"}\n]\n},\n{\"name\":\"DAC 0 1\",\n\"index\":0,\n\"hasCommonVolume\":1,\n\"isPlaybackMono\":0,\n\"hasPlaybackVolume\":1,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":0,\n\"hasCaptureVolume\":1,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolMax\":255\n,\"playbackVolMin\":0\n,\"playbackVolMaxDB\":0\n,\"playbackVolMinDB\":-127.5\n,\"captureVolMax\":255\n,\"captureVolMin\":0\n,\"captureVolMaxDB\":0\n,\"captureVolMinDB\":-127.5\n,\"playbackVolumes\":[\n{\"channel\": 0, \"level\":59, \"dB\":-98},\n{\"channel\": 1, \"level\":59, \"dB\":-98}\n]\n,\"captureVolumes\":[\n{\"channel\": 0, \"level\":59, \"dB\":-98},\n{\"channel\": 1, \"level\":59, \"dB\":-98}\n]\n},\n{\"name\":\"DAC 2 3\",\n\"index\":0,\n\"hasCommonVolume\":1,\n\"isPlaybackMono\":0,\n\"hasPlaybackVolume\":1,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":0,\n\"hasCaptureVolume\":1,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolMax\":255\n,\"playbackVolMin\":0\n,\"playbackVolMaxDB\":0\n,\"playbackVolMinDB\":-127.5\n,\"captureVolMax\":255\n,\"captureVolMin\":0\n,\"captureVolMaxDB\":0\n,\"captureVolMinDB\":-127.5\n,\"playbackVolumes\":[\n{\"channel\": 0, \"level\":59, \"dB\":-98},\n{\"channel\": 1, \"level\":59, \"dB\":-98}\n]\n,\"captureVolumes\":[\n{\"channel\": 0, \"level\":59, \"dB\":-98},\n{\"channel\": 1, \"level\":59, \"dB\":-98}\n]\n},\n{\"name\":\"DAC 4 5\",\n\"index\":0,\n\"hasCommonVolume\":1,\n\"isPlaybackMono\":0,\n\"hasPlaybackVolume\":1,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":0,\n\"hasCaptureVolume\":1,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolMax\":255\n,\"playbackVolMin\":0\n,\"playbackVolMaxDB\":0\n,\"playbackVolMinDB\":-127.5\n,\"captureVolMax\":255\n,\"captureVolMin\":0\n,\"captureVolMaxDB\":0\n,\"captureVolMinDB\":-127.5\n,\"playbackVolumes\":[\n{\"channel\": 0, \"level\":59, \"dB\":-98},\n{\"channel\": 1, \"level\":59, \"dB\":-98}\n]\n,\"captureVolumes\":[\n{\"channel\": 0, \"level\":59, \"dB\":-98},\n{\"channel\": 1, \"level\":59, \"dB\":-98}\n]\n},\n{\"name\":\"DAC 6 7\",\n\"index\":0,\n\"hasCommonVolume\":1,\n\"isPlaybackMono\":0,\n\"hasPlaybackVolume\":1,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":0,\n\"hasCaptureVolume\":1,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolMax\":255\n,\"playbackVolMin\":0\n,\"playbackVolMaxDB\":0\n,\"playbackVolMinDB\":-127.5\n,\"captureVolMax\":255\n,\"captureVolMin\":0\n,\"captureVolMaxDB\":0\n,\"captureVolMinDB\":-127.5\n,\"playbackVolumes\":[\n{\"channel\": 0, \"level\":59, \"dB\":-98},\n{\"channel\": 1, \"level\":59, \"dB\":-98}\n]\n,\"captureVolumes\":[\n{\"channel\": 0, \"level\":59, \"dB\":-98},\n{\"channel\": 1, \"level\":59, \"dB\":-98}\n]\n},\n{\"name\":\"DAC DIT Mute\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":1,\n\"hasPlaybackSwitchJoined\":1,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolumes\":[\n{\"channel\": 0, \"switch\":0}\n]\n},\n{\"name\":\"DIT Out Src\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":1,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"enums\":[\n{\"channel\": 0, \"name\":\"Port A\", \"index\":\"1\"},\n{\"channel\": 1, \"name\":\"Port B\", \"index\":\"127\"},\n{\"channel\": 2, \"name\":\"DIR\", \"index\":\"127\"},\n{\"channel\": 3, \"name\":\"SRC\", \"index\":\"127\"}\n]\n},\n{\"name\":\"Digital Input\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":1,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"enums\":[\n{\"channel\": 0, \"name\":\"Ch 1\", \"index\":\"0\"},\n{\"channel\": 1, \"name\":\"Ch 2\", \"index\":\"127\"},\n{\"channel\": 2, \"name\":\"Ch 3\", \"index\":\"127\"},\n{\"channel\": 3, \"name\":\"Ch 4\", \"index\":\"127\"}\n]\n},\n{\"name\":\"Gain 0\",\n\"index\":0,\n\"hasCommonVolume\":1,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":1,\n\"hasPlaybackVolumeJoined\":1,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":1,\n\"hasCaptureVolumeJoined\":1,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolMax\":48\n,\"playbackVolMin\":0\n,\"playbackVolMaxDB\":12\n,\"playbackVolMinDB\":-12\n,\"captureVolMax\":48\n,\"captureVolMin\":0\n,\"captureVolMaxDB\":12\n,\"captureVolMinDB\":-12\n,\"playbackVolumes\":[\n{\"channel\": 0, \"level\":24, \"dB\":0}\n]\n,\"captureVolumes\":[\n{\"channel\": 0, \"level\":24, \"dB\":0}\n]\n},\n{\"name\":\"Gain 0 Invert\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":1,\n\"hasPlaybackSwitchJoined\":1,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolumes\":[\n{\"channel\": 0, \"switch\":0}\n]\n},\n{\"name\":\"Gain 0 Mute\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":1,\n\"hasPlaybackSwitchJoined\":1,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolumes\":[\n{\"channel\": 0, \"switch\":0}\n]\n},\n{\"name\":\"Gain 1\",\n\"index\":0,\n\"hasCommonVolume\":1,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":1,\n\"hasPlaybackVolumeJoined\":1,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":1,\n\"hasCaptureVolumeJoined\":1,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolMax\":48\n,\"playbackVolMin\":0\n,\"playbackVolMaxDB\":12\n,\"playbackVolMinDB\":-12\n,\"captureVolMax\":48\n,\"captureVolMin\":0\n,\"captureVolMaxDB\":12\n,\"captureVolMinDB\":-12\n,\"playbackVolumes\":[\n{\"channel\": 0, \"level\":24, \"dB\":0}\n]\n,\"captureVolumes\":[\n{\"channel\": 0, \"level\":24, \"dB\":0}\n]\n},\n{\"name\":\"Gain 1 Invert\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":1,\n\"hasPlaybackSwitchJoined\":1,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolumes\":[\n{\"channel\": 0, \"switch\":0}\n]\n},\n{\"name\":\"Gain 1 Mute\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":1,\n\"hasPlaybackSwitchJoined\":1,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolumes\":[\n{\"channel\": 0, \"switch\":0}\n]\n},\n{\"name\":\"Gain 2\",\n\"index\":0,\n\"hasCommonVolume\":1,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":1,\n\"hasPlaybackVolumeJoined\":1,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":1,\n\"hasCaptureVolumeJoined\":1,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolMax\":48\n,\"playbackVolMin\":0\n,\"playbackVolMaxDB\":12\n,\"playbackVolMinDB\":-12\n,\"captureVolMax\":48\n,\"captureVolMin\":0\n,\"captureVolMaxDB\":12\n,\"captureVolMinDB\":-12\n,\"playbackVolumes\":[\n{\"channel\": 0, \"level\":24, \"dB\":0}\n]\n,\"captureVolumes\":[\n{\"channel\": 0, \"level\":24, \"dB\":0}\n]\n},\n{\"name\":\"Gain 2 Invert\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":1,\n\"hasPlaybackSwitchJoined\":1,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolumes\":[\n{\"channel\": 0, \"switch\":0}\n]\n},\n{\"name\":\"Gain 2 Mute\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":1,\n\"hasPlaybackSwitchJoined\":1,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolumes\":[\n{\"channel\": 0, \"switch\":0}\n]\n},\n{\"name\":\"Gain 3\",\n\"index\":0,\n\"hasCommonVolume\":1,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":1,\n\"hasPlaybackVolumeJoined\":1,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":1,\n\"hasCaptureVolumeJoined\":1,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolMax\":48\n,\"playbackVolMin\":0\n,\"playbackVolMaxDB\":12\n,\"playbackVolMinDB\":-12\n,\"captureVolMax\":48\n,\"captureVolMin\":0\n,\"captureVolMaxDB\":12\n,\"captureVolMinDB\":-12\n,\"playbackVolumes\":[\n{\"channel\": 0, \"level\":24, \"dB\":0}\n]\n,\"captureVolumes\":[\n{\"channel\": 0, \"level\":24, \"dB\":0}\n]\n},\n{\"name\":\"Gain 3 Invert\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":1,\n\"hasPlaybackSwitchJoined\":1,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolumes\":[\n{\"channel\": 0, \"switch\":0}\n]\n},\n{\"name\":\"Gain 3 Mute\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":1,\n\"hasPlaybackSwitchJoined\":1,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolumes\":[\n{\"channel\": 0, \"switch\":0}\n]\n},\n{\"name\":\"Gain 4\",\n\"index\":0,\n\"hasCommonVolume\":1,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":1,\n\"hasPlaybackVolumeJoined\":1,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":1,\n\"hasCaptureVolumeJoined\":1,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolMax\":48\n,\"playbackVolMin\":0\n,\"playbackVolMaxDB\":12\n,\"playbackVolMinDB\":-12\n,\"captureVolMax\":48\n,\"captureVolMin\":0\n,\"captureVolMaxDB\":12\n,\"captureVolMinDB\":-12\n,\"playbackVolumes\":[\n{\"channel\": 0, \"level\":24, \"dB\":0}\n]\n,\"captureVolumes\":[\n{\"channel\": 0, \"level\":24, \"dB\":0}\n]\n},\n{\"name\":\"Gain 4 Invert\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":1,\n\"hasPlaybackSwitchJoined\":1,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolumes\":[\n{\"channel\": 0, \"switch\":0}\n]\n},\n{\"name\":\"Gain 4 Mute\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":1,\n\"hasPlaybackSwitchJoined\":1,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolumes\":[\n{\"channel\": 0, \"switch\":0}\n]\n},\n{\"name\":\"Gain 5\",\n\"index\":0,\n\"hasCommonVolume\":1,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":1,\n\"hasPlaybackVolumeJoined\":1,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":1,\n\"hasCaptureVolumeJoined\":1,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolMax\":48\n,\"playbackVolMin\":0\n,\"playbackVolMaxDB\":12\n,\"playbackVolMinDB\":-12\n,\"captureVolMax\":48\n,\"captureVolMin\":0\n,\"captureVolMaxDB\":12\n,\"captureVolMinDB\":-12\n,\"playbackVolumes\":[\n{\"channel\": 0, \"level\":24, \"dB\":0}\n]\n,\"captureVolumes\":[\n{\"channel\": 0, \"level\":24, \"dB\":0}\n]\n},\n{\"name\":\"Gain 5 Invert\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":1,\n\"hasPlaybackSwitchJoined\":1,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolumes\":[\n{\"channel\": 0, \"switch\":0}\n]\n},\n{\"name\":\"Gain 5 Mute\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":1,\n\"hasPlaybackSwitchJoined\":1,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolumes\":[\n{\"channel\": 0, \"switch\":0}\n]\n},\n{\"name\":\"Gain 6\",\n\"index\":0,\n\"hasCommonVolume\":1,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":1,\n\"hasPlaybackVolumeJoined\":1,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":1,\n\"hasCaptureVolumeJoined\":1,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolMax\":48\n,\"playbackVolMin\":0\n,\"playbackVolMaxDB\":12\n,\"playbackVolMinDB\":-12\n,\"captureVolMax\":48\n,\"captureVolMin\":0\n,\"captureVolMaxDB\":12\n,\"captureVolMinDB\":-12\n,\"playbackVolumes\":[\n{\"channel\": 0, \"level\":24, \"dB\":0}\n]\n,\"captureVolumes\":[\n{\"channel\": 0, \"level\":24, \"dB\":0}\n]\n},\n{\"name\":\"Gain 6 Invert\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":1,\n\"hasPlaybackSwitchJoined\":1,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolumes\":[\n{\"channel\": 0, \"switch\":0}\n]\n},\n{\"name\":\"Gain 6 Mute\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":1,\n\"hasPlaybackSwitchJoined\":1,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolumes\":[\n{\"channel\": 0, \"switch\":0}\n]\n},\n{\"name\":\"Gain 7\",\n\"index\":0,\n\"hasCommonVolume\":1,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":1,\n\"hasPlaybackVolumeJoined\":1,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":1,\n\"hasCaptureVolumeJoined\":1,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolMax\":48\n,\"playbackVolMin\":0\n,\"playbackVolMaxDB\":12\n,\"playbackVolMinDB\":-12\n,\"captureVolMax\":48\n,\"captureVolMin\":0\n,\"captureVolMaxDB\":12\n,\"captureVolMinDB\":-12\n,\"playbackVolumes\":[\n{\"channel\": 0, \"level\":24, \"dB\":0}\n]\n,\"captureVolumes\":[\n{\"channel\": 0, \"level\":24, \"dB\":0}\n]\n},\n{\"name\":\"Gain 7 Invert\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":1,\n\"hasPlaybackSwitchJoined\":1,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolumes\":[\n{\"channel\": 0, \"switch\":0}\n]\n},\n{\"name\":\"Gain 7 Mute\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":1,\n\"hasPlaybackSwitchJoined\":1,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolumes\":[\n{\"channel\": 0, \"switch\":0}\n]\n},\n{\"name\":\"Mode\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":1,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"enums\":[\n{\"channel\": 0, \"name\":\"Digital Receiver\", \"index\":\"0\"},\n{\"channel\": 1, \"name\":\"Analogue Input\", \"index\":\"127\"},\n{\"channel\": 2, \"name\":\"Audio Streaming\", \"index\":\"127\"},\n{\"channel\": 3, \"name\":\"USB Audio Input\", \"index\":\"127\"},\n{\"channel\": 4, \"name\":\"Speaker Calibration\", \"index\":\"127\"}\n]\n},\n{\"name\":\"Port A source\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":1,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"enums\":[\n{\"channel\": 0, \"name\":\"loopback\", \"index\":\"0\"},\n{\"channel\": 1, \"name\":\"other_port\", \"index\":\"127\"},\n{\"channel\": 2, \"name\":\"DIR\", \"index\":\"127\"},\n{\"channel\": 3, \"name\":\"SRC\", \"index\":\"127\"}\n]\n},\n{\"name\":\"Port B source\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":1,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"enums\":[\n{\"channel\": 0, \"name\":\"loopback\", \"index\":\"3\"},\n{\"channel\": 1, \"name\":\"other_port\", \"index\":\"127\"},\n{\"channel\": 2, \"name\":\"DIR\", \"index\":\"127\"},\n{\"channel\": 3, \"name\":\"SRC\", \"index\":\"127\"}\n]\n},\n{\"name\":\"RemoteButton\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":1,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"enums\":[\n{\"channel\": 0, \"name\":\"REMOTE_BUTTON_HOME_PRESSED\", \"index\":\"0\"},\n{\"channel\": 1, \"name\":\"REMOTE_BUTTON_MENU_PRESSED\", \"index\":\"127\"},\n{\"channel\": 2, \"name\":\"REMOTE_BUTTON_BACK_PRESSED\", \"index\":\"127\"},\n{\"channel\": 3, \"name\":\"REMOTE_BUTTON_OK_PRESSED\", \"index\":\"127\"},\n{\"channel\": 4, \"name\":\"REMOTE_BUTTON_CURSOR_UP_PRESSED\", \"index\":\"127\"},\n{\"channel\": 5, \"name\":\"REMOTE_BUTTON_CURSOR_DOWN_PRESSED\", \"index\":\"127\"},\n{\"channel\": 6, \"name\":\"REMOTE_BUTTON_CURSOR_LEFT_PRESSED\", \"index\":\"127\"},\n{\"channel\": 7, \"name\":\"REMOTE_BUTTON_CURSOR_RIGHT_PRESSED\", \"index\":\"127\"},\n{\"channel\": 8, \"name\":\"REMOTE_BUTTON_BUTTON_RELEASED\", \"index\":\"127\"}\n]\n},\n{\"name\":\"SRC\",\n\"index\":0,\n\"hasCommonVolume\":1,\n\"isPlaybackMono\":0,\n\"hasPlaybackVolume\":1,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":0,\n\"hasCaptureVolume\":1,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolMax\":255\n,\"playbackVolMin\":0\n,\"playbackVolMaxDB\":0\n,\"playbackVolMinDB\":-127.5\n,\"captureVolMax\":255\n,\"captureVolMin\":0\n,\"captureVolMaxDB\":0\n,\"captureVolMinDB\":-127.5\n,\"playbackVolumes\":[\n{\"channel\": 0, \"level\":243, \"dB\":-6},\n{\"channel\": 1, \"level\":243, \"dB\":-6}\n]\n,\"captureVolumes\":[\n{\"channel\": 0, \"level\":243, \"dB\":-6},\n{\"channel\": 1, \"level\":243, \"dB\":-6}\n]\n},\n{\"name\":\"SRC mclk source\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":1,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"enums\":[\n{\"channel\": 0, \"name\":\"Master (MCLK)\", \"index\":\"2\"},\n{\"channel\": 1, \"name\":\"Master (RXCLKI)\", \"index\":\"127\"},\n{\"channel\": 2, \"name\":\"Recovered receiver clk\", \"index\":\"127\"}\n]\n},\n{\"name\":\"SRC source\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":1,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"enums\":[\n{\"channel\": 0, \"name\":\"Port A\", \"index\":\"2\"},\n{\"channel\": 1, \"name\":\"Port B\", \"index\":\"127\"},\n{\"channel\": 2, \"name\":\"DIR\", \"index\":\"127\"}\n]\n},\n{\"name\":\"Sensitivity Gain 0\",\n\"index\":0,\n\"hasCommonVolume\":1,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":1,\n\"hasPlaybackVolumeJoined\":1,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":1,\n\"hasCaptureVolumeJoined\":1,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolMax\":96\n,\"playbackVolMin\":0\n,\"playbackVolMaxDB\":24\n,\"playbackVolMinDB\":-24\n,\"captureVolMax\":96\n,\"captureVolMin\":0\n,\"captureVolMaxDB\":24\n,\"captureVolMinDB\":-24\n,\"playbackVolumes\":[\n{\"channel\": 0, \"level\":48, \"dB\":0}\n]\n,\"captureVolumes\":[\n{\"channel\": 0, \"level\":48, \"dB\":0}\n]\n},\n{\"name\":\"Sensitivity Gain 1\",\n\"index\":0,\n\"hasCommonVolume\":1,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":1,\n\"hasPlaybackVolumeJoined\":1,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":1,\n\"hasCaptureVolumeJoined\":1,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolMax\":96\n,\"playbackVolMin\":0\n,\"playbackVolMaxDB\":24\n,\"playbackVolMinDB\":-24\n,\"captureVolMax\":96\n,\"captureVolMin\":0\n,\"captureVolMaxDB\":24\n,\"captureVolMinDB\":-24\n,\"playbackVolumes\":[\n{\"channel\": 0, \"level\":48, \"dB\":0}\n]\n,\"captureVolumes\":[\n{\"channel\": 0, \"level\":48, \"dB\":0}\n]\n},\n{\"name\":\"Sensitivity Gain 2\",\n\"index\":0,\n\"hasCommonVolume\":1,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":1,\n\"hasPlaybackVolumeJoined\":1,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":1,\n\"hasCaptureVolumeJoined\":1,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolMax\":96\n,\"playbackVolMin\":0\n,\"playbackVolMaxDB\":24\n,\"playbackVolMinDB\":-24\n,\"captureVolMax\":96\n,\"captureVolMin\":0\n,\"captureVolMaxDB\":24\n,\"captureVolMinDB\":-24\n,\"playbackVolumes\":[\n{\"channel\": 0, \"level\":48, \"dB\":0}\n]\n,\"captureVolumes\":[\n{\"channel\": 0, \"level\":48, \"dB\":0}\n]\n},\n{\"name\":\"Sensitivity Gain 3\",\n\"index\":0,\n\"hasCommonVolume\":1,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":1,\n\"hasPlaybackVolumeJoined\":1,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":1,\n\"hasCaptureVolumeJoined\":1,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolMax\":96\n,\"playbackVolMin\":0\n,\"playbackVolMaxDB\":24\n,\"playbackVolMinDB\":-24\n,\"captureVolMax\":96\n,\"captureVolMin\":0\n,\"captureVolMaxDB\":24\n,\"captureVolMinDB\":-24\n,\"playbackVolumes\":[\n{\"channel\": 0, \"level\":48, \"dB\":0}\n]\n,\"captureVolumes\":[\n{\"channel\": 0, \"level\":48, \"dB\":0}\n]\n},\n{\"name\":\"Sensitivity Gain 4\",\n\"index\":0,\n\"hasCommonVolume\":1,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":1,\n\"hasPlaybackVolumeJoined\":1,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":1,\n\"hasCaptureVolumeJoined\":1,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolMax\":96\n,\"playbackVolMin\":0\n,\"playbackVolMaxDB\":24\n,\"playbackVolMinDB\":-24\n,\"captureVolMax\":96\n,\"captureVolMin\":0\n,\"captureVolMaxDB\":24\n,\"captureVolMinDB\":-24\n,\"playbackVolumes\":[\n{\"channel\": 0, \"level\":48, \"dB\":0}\n]\n,\"captureVolumes\":[\n{\"channel\": 0, \"level\":48, \"dB\":0}\n]\n},\n{\"name\":\"Sensitivity Gain 5\",\n\"index\":0,\n\"hasCommonVolume\":1,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":1,\n\"hasPlaybackVolumeJoined\":1,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":1,\n\"hasCaptureVolumeJoined\":1,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolMax\":96\n,\"playbackVolMin\":0\n,\"playbackVolMaxDB\":24\n,\"playbackVolMinDB\":-24\n,\"captureVolMax\":96\n,\"captureVolMin\":0\n,\"captureVolMaxDB\":24\n,\"captureVolMinDB\":-24\n,\"playbackVolumes\":[\n{\"channel\": 0, \"level\":48, \"dB\":0}\n]\n,\"captureVolumes\":[\n{\"channel\": 0, \"level\":48, \"dB\":0}\n]\n},\n{\"name\":\"Sensitivity Gain 6\",\n\"index\":0,\n\"hasCommonVolume\":1,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":1,\n\"hasPlaybackVolumeJoined\":1,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":1,\n\"hasCaptureVolumeJoined\":1,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolMax\":96\n,\"playbackVolMin\":0\n,\"playbackVolMaxDB\":24\n,\"playbackVolMinDB\":-24\n,\"captureVolMax\":96\n,\"captureVolMin\":0\n,\"captureVolMaxDB\":24\n,\"captureVolMinDB\":-24\n,\"playbackVolumes\":[\n{\"channel\": 0, \"level\":48, \"dB\":0}\n]\n,\"captureVolumes\":[\n{\"channel\": 0, \"level\":48, \"dB\":0}\n]\n},\n{\"name\":\"Sensitivity Gain 7\",\n\"index\":0,\n\"hasCommonVolume\":1,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":1,\n\"hasPlaybackVolumeJoined\":1,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":1,\n\"hasCaptureVolumeJoined\":1,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":0,\n\"hasPlaybackSwitchJoined\":0,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolMax\":96\n,\"playbackVolMin\":0\n,\"playbackVolMaxDB\":24\n,\"playbackVolMinDB\":-24\n,\"captureVolMax\":96\n,\"captureVolMin\":0\n,\"captureVolMaxDB\":24\n,\"captureVolMinDB\":-24\n,\"playbackVolumes\":[\n{\"channel\": 0, \"level\":48, \"dB\":0}\n]\n,\"captureVolumes\":[\n{\"channel\": 0, \"level\":48, \"dB\":0}\n]\n},\n{\"name\":\"TX mute\",\n\"index\":0,\n\"hasCommonVolume\":0,\n\"isPlaybackMono\":1,\n\"hasPlaybackVolume\":0,\n\"hasPlaybackVolumeJoined\":0,\n\"isCaptureMono\":1,\n\"hasCaptureVolume\":0,\n\"hasCaptureVolumeJoined\":0,\n\"hasCommonSwitch\":0,\n\"hasPlaybackSwitch\":1,\n\"hasPlaybackSwitchJoined\":1,\n\"hasCaptureSwitch\":0,\n\"hasCaptureSwitchJoined\":0,\n\"hasCaptureSwitchExclusive\":0,\n\"isEnum\":0,\n\"isPlaybackEnum\":0,\n\"isCaptureEnum\":0\n,\"playbackVolumes\":[\n{\"channel\": 0, \"switch\":0}\n]\n}\n]\n"
+   }
+  },
+  {
+   "method": "FilterManager.getCurrentProfileName",
+   "args": [],
+   "ms": 111,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 7,
+    "result": "tweeter_protected_allpass"
+   }
+  },
+  {
+   "method": "FilterManager.getCurrentProfileBaseName",
+   "args": [],
+   "ms": 56,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 8,
+    "result": "tweeter_protected_allpass"
+   }
+  },
+  {
+   "method": "FilterManager.getMixerRestoredProfileName",
+   "args": [],
+   "ms": 18,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 9,
+    "result": "tweeter_protected_allpass"
+   }
+  },
+  {
+   "method": "FilterManager.isMixerRestoreInFlight",
+   "args": [],
+   "ms": 89,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 10,
+    "result": false
+   }
+  },
+  {
+   "method": "FilterManager.getCurrentFilter",
+   "args": [],
+   "ms": 40,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 11,
+    "result": "tweeter_protected_allpass.wav"
+   }
+  },
+  {
+   "method": "FilterManager.getFilterFileList",
+   "args": [],
+   "ms": 63,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 12,
+    "result": [
+     "alsa-gain-state.alsa",
+     "clock-offset.txt",
+     "cloud-server-env.txt",
+     "controlState",
+     "current-profile.txt",
+     "dac-filter.txt",
+     "default-mixer-alsa",
+     "displayFPS.txt",
+     "doingFactoryReset",
+     "fir.wav.max",
+     "fir_delays.csv",
+     "headphones.mixer.alsa",
+     "headphones.peq.global.json",
+     "headphones.wav",
+     "headphones.wav.max",
+     "last-db-value.txt",
+     "master-mute-value.txt",
+     "measuringRoom.txt",
+     "model-number.txt",
+     "output-sample-rate.txt",
+     "paraEQ.peq.global.json",
+     "rebootedAfterFlash",
+     "screensaver-activation-delay.txt",
+     "screensaver-brightness.txt",
+     "screensaver-type.txt",
+     "setup-config.json",
+     "source-button-names.json",
+     "source-gains.conf",
+     "speaker-mute-value.txt",
+     "speaker-volume.txt",
+     "systemReady",
+     "tweeter_protected_allpass.mixer.alsa",
+     "tweeter_protected_allpass.peq.global.json",
+     "tweeter_protected_allpass.wav",
+     "tweeter_protected_allpass.wav.max"
+    ]
+   }
+  },
+  {
+   "method": "FilterManager.getCurrentProfileFirDelays",
+   "args": [],
+   "ms": 29,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 13,
+    "result": {
+     "res": true,
+     "msg": "ok",
+     "profileName": "tweeter_protected_allpass",
+     "delayMap": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "method": "FilterManager.getMeasurementPEQEnabledState",
+   "args": [],
+   "ms": 57,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 14,
+    "result": {
+     "res": true,
+     "msg": "measurement PEQ state inferred",
+     "enabled": true,
+     "profile": "tweeter_protected_allpass",
+     "inferred": true
+    }
+   }
+  },
+  {
+   "method": "FilterManager.isConvolverRunning",
+   "args": [],
+   "ms": 64,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 15,
+    "result": true
+   }
+  },
+  {
+   "method": "FilterManager.getCurrentMD5",
+   "args": [],
+   "ms": 20,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 16,
+    "result": "bc16030c81d37bed9a978d45f794dfd1b51d3306b08d2209f26dbba47a0bb989"
+   }
+  },
+  {
+   "method": "ParaEQServer.getProfileName",
+   "args": [],
+   "ms": 13,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 17,
+    "result": "tweeter_protected_allpass"
+   }
+  },
+  {
+   "method": "ParaEQServer.getFileNames",
+   "args": [],
+   "ms": 14,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 18,
+    "result": {
+     "active": "/root/.deqx/paraEQ.undefined.json",
+     "base": "/root/.deqx/undefined.undefined.json"
+    }
+   }
+  },
+  {
+   "method": "ParaEQServer.getFilters",
+   "args": [],
+   "ms": 104,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 19,
+    "result": {
+     "filters": []
+    }
+   }
+  }
+ ],
+ "unsolicited": []
+}

@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0E1013">
+<title>Validate · odx</title>
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ds.css">
+<link rel="stylesheet" href="tunerun.css">
+<link rel="stylesheet" href="validate.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316191E'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23F5A524'/%3E%3C/svg%3E">
+<script type="module" src="shell.js"></script>
+<script type="module" src="validate.js"></script>
+</head>
+<body data-online="false">
+<main class="page" id="main">
+  <div class="page-head">
+    <div>
+      <h1 id="vf-title">Validate</h1>
+      <p id="page-sub">Measure what plays at your seat and see how close it comes to the target it was designed to.</p>
+    </div>
+    <div class="next-row">
+      <a class="btn quiet" id="measure-after" href="measure.html?subject=seat&amp;purpose=validation&amp;method=mic">Measure positions by hand</a>
+      <a class="btn" id="next" href="compare.html">Listen: compare before / after →</a>
+    </div>
+  </div>
+
+  <div class="vf-setup">
+    <section class="card vf-what" id="vf-what" aria-labelledby="what-h">
+      <h2 id="what-h" class="vf-h"><span class="vf-n" aria-hidden="true">1</span> What you're validating</h2>
+      <p class="vf-chips" id="vf-what-chips" aria-live="polite"></p>
+      <p class="hint small" id="vf-what-note">What plays now.</p>
+      <button type="button" class="btn small" id="vf-pick-other" aria-expanded="false" aria-controls="vf-other">Pick another</button>
+      <div id="vf-other" class="vf-other" hidden>
+        <div class="grid2">
+          <label class="fld"><span class="lbl">Profile</span><select id="vf-play-profile" class="sel"></select></label>
+          <label class="fld"><span class="lbl">EQ</span><select id="vf-play-eq" class="sel"></select></label>
+        </div>
+        <p class="hint small">Measuring switches to these, then puts back what plays now, also when it is stopped or fails.</p>
+        <button type="button" class="link-btn" id="vf-use-now">Validate what plays now instead</button>
+      </div>
+    </section>
+
+    <section class="card vf-target" id="vf-target-card" aria-labelledby="target-h">
+      <h2 id="target-h" class="vf-h"><span class="vf-n" aria-hidden="true">2</span> Target</h2>
+      <label class="fld"><span class="lbl">The curve to check against</span><select id="vf-target" class="sel"></select></label>
+      <p class="hint small" id="vf-target-why"></p>
+      <label class="fld"><span class="lbl">Tolerance, 25–500 Hz (what the room EQ changes)</span>
+        <select id="vf-tolpick" class="sel">
+          <option value="25-500:3">±3 dB per third octave</option>
+          <option value="25-500:2">±2 dB per third octave</option>
+          <option value="25-500:4">±4 dB per third octave</option>
+          <option value="30-200:3,200-10000:2">±3 dB to 200 Hz, ±2 dB to 10 kHz (strict, older default)</option>
+          <option value="20-20000:3">±3 dB, 20 Hz–20 kHz</option>
+          <option value="custom">Custom…</option>
+        </select>
+      </label>
+      <div id="vf-tolrow" class="vf-sub" hidden>
+        <label class="fld"><span class="lbl">Tolerance ranges</span>
+          <input id="vf-tol" class="inp mono" type="text" value="25-500:3" autocomplete="off" spellcheck="false" aria-describedby="tol-hint">
+        </label>
+        <p id="tol-hint" class="hint small">Low–high Hz : ± dB, comma separated; at most 8 ranges, 10 Hz–20 kHz.</p>
+      </div>
+      <p class="hint small">The full range, 20 Hz–20 kHz, is shown beside the score (±4 dB to 10 kHz): above 500 Hz the seat hears the speakers and the room's reflections, which room EQ does not change.</p>
+    </section>
+  </div>
+
+  <section class="card vf-measure" id="vf-measure" aria-labelledby="measure-h">
+    <h2 id="measure-h" class="vf-h"><span class="vf-n" aria-hidden="true">3</span> Measure now</h2>
+    <p class="hint">The mic at your seat, at ear height, pointing at the ceiling. The streamer plays a sweep on each speaker; stay quiet while it does.</p>
+    <div class="vf-mic-row">
+      <label class="fld grow"><span class="lbl">Microphone</span><select id="vf-device" class="sel"><option value="">Looking…</option></select></label>
+      <button id="vf-allow" type="button" class="btn">Use this device's mic</button>
+      <button id="vf-rescan" type="button" class="btn quiet" title="Look for microphones again">Look again</button>
+    </div>
+    <p id="vf-mic-where" class="hint small">Looking for microphones…</p>
+    <div class="vf-run-opts">
+      <label class="fld"><span class="lbl">Calibration</span><select id="vf-cal" class="sel"><option value="">None</option></select></label>
+      <div class="fld"><span class="lbl" id="pos-l">Mic positions</span>
+        <div class="seg" id="vf-positions" role="radiogroup" aria-labelledby="pos-l">
+          <button type="button" role="radio" data-n="1" aria-checked="true">1, at the seat</button>
+          <button type="button" role="radio" data-n="3" aria-checked="false">3, averaged</button>
+        </div>
+      </div>
+      <label class="fld"><span class="lbl">Level</span><select id="vf-level" class="sel"></select></label>
+    </div>
+    <div class="run-row vf-go-row">
+      <button id="vf-go" type="button" class="btn primary" data-writes="measure stream level">Measure now</button>
+      <button id="vf-stop" type="button" class="btn danger" hidden>Stop</button>
+    </div>
+    <p id="vf-go-why" class="why" hidden></p>
+    <p id="vf-run-status" class="status-line" aria-live="polite"></p>
+    <div id="vf-run-view" class="plan vf-plan" hidden>
+      <div class="room-wrap">
+        <svg id="plan-map" viewBox="0 0 320 300" role="img" aria-labelledby="plan-cap"></svg>
+        <p id="plan-cap" class="sr-only">Seat seen from above, speakers at the top; the speaker playing is lit.</p>
+        <p id="run-now" class="run-now" aria-live="polite"></p>
+      </div>
+      <div class="run-side">
+        <div id="run-prompt-box" class="review run-prompt" hidden>
+          <p id="run-prompt"></p>
+          <div class="review-actions"><button id="run-continue" type="button" class="btn primary">The mic is there: continue</button></div>
+        </div>
+        <ol id="run-log" class="run-log" aria-label="What happened"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="vf-none" class="card vf-none" hidden aria-labelledby="none-h">
+    <h2 id="none-h">Nothing measured after a fix yet</h2>
+    <p>Validation compares the room as it sounds now, through the correction and the room EQ, with the target. Measure now, above, or take several positions by hand on the Measure page.</p>
+    <a class="btn" href="measure.html?subject=seat&amp;purpose=validation&amp;method=mic">Measure positions by hand</a>
+  </section>
+
+  <section class="card vf-answer" id="vf-answer" aria-labelledby="answer-h" hidden>
+    <div class="card-head">
+      <div>
+        <h2 id="answer-h" class="vf-h">Result</h2>
+        <p id="vf-answer-context" class="hint small"></p>
+      </div>
+    </div>
+    <p id="vf-stale" class="vf-stale" role="status" hidden><span id="vf-stale-text"></span> <button type="button" class="btn small primary">Measure now</button></p>
+    <p id="vf-answer-verdict" class="vf-verdict" data-pass="" data-stale="false"></p>
+    <div class="vf-sides">
+      <figure class="vf-sidefig" id="vf-fig-L" data-side="L">
+        <figcaption><i class="ch-dot l"></i> Left</figcaption>
+        <div class="plot vf-sideplot"><svg id="vf-res-L" role="img" aria-label="Left: measured against the target" viewBox="0 0 480 260"></svg></div>
+        <p class="vf-score" id="vf-score-L"></p>
+        <p class="vf-full hint small" id="vf-full-L"></p>
+        <p class="vf-below hint small" id="vf-below-L" hidden></p>
+      </figure>
+      <figure class="vf-sidefig" id="vf-fig-R" data-side="R">
+        <figcaption><i class="ch-dot r"></i> Right</figcaption>
+        <div class="plot vf-sideplot"><svg id="vf-res-R" role="img" aria-label="Right: measured against the target" viewBox="0 0 480 260"></svg></div>
+        <p class="vf-score" id="vf-score-R"></p>
+        <p class="vf-full hint small" id="vf-full-R"></p>
+        <p class="vf-below hint small" id="vf-below-R" hidden></p>
+      </figure>
+      <figure class="vf-sidefig" id="vf-fig-LR" data-side="LR" hidden>
+        <figcaption><i class="ch-dot lr"></i> Both speakers (L+R)</figcaption>
+        <div class="plot vf-sideplot"><svg id="vf-res-LR" role="img" aria-label="Both speakers together: measured against the target" viewBox="0 0 480 260"></svg></div>
+        <p class="vf-score" id="vf-score-LR"></p>
+        <p class="vf-full hint small" id="vf-full-LR"></p>
+        <p class="vf-below hint small" id="vf-below-LR" hidden></p>
+      </figure>
+    </div>
+    <ul class="plot-legend" id="vf-answer-legend" aria-label="Shown curves">
+      <li class="lg-l"><i></i>Measured (1/6 octave)</li>
+      <li class="lg-tgt"><i></i>Target</li>
+      <li class="lg-corr"><i></i>± tolerance, scored range</li>
+      <li class="lg-corr-full"><i></i>± tolerance, full range (shown, not scored)</li>
+      <li class="lg-below" id="vf-lg-below" hidden><i></i>Below the speakers' range (shown, not scored)</li>
+    </ul>
+  </section>
+
+  <details class="card vf-detail" id="vf-detail">
+    <summary>More detail: overlays, every band, decay, pre-ringing, left against right</summary>
+    <section class="tiles" id="vf-tiles" aria-label="Summary">
+      <div class="stat" id="tile-l"><span class="lbl"><i class="ch-dot l"></i> Left within tolerance</span><b>–</b><small>of third-octave bands</small></div>
+      <div class="stat" id="tile-r"><span class="lbl"><i class="ch-dot r"></i> Right within tolerance</span><b>–</b><small>of third-octave bands</small></div>
+      <div class="stat" id="tile-lr" hidden><span class="lbl"><i class="ch-dot lr"></i> Both (L+R) within tolerance</span><b>–</b><small>of third-octave bands</small></div>
+      <div class="stat" id="tile-worst"><span class="lbl">Worst miss</span><b>–</b><small>run a check</small></div>
+      <div class="stat" id="tile-pred"><span class="lbl">Prediction error</span><b>–</b><small>measured against predicted</small></div>
+    </section>
+
+    <section class="vf-result" aria-labelledby="res-h">
+      <div class="card-head">
+        <div>
+          <h2 id="res-h" class="vf-h">Result</h2>
+          <p id="vf-verdict" class="vf-verdict" data-pass="" aria-live="polite">Choose the measurements taken after the fix.</p>
+        </div>
+        <div class="vf-controls">
+          <div class="seg" id="vf-side" role="group" aria-label="Side" hidden>
+            <button type="button" data-side="L" aria-pressed="true">Left</button>
+            <button type="button" data-side="R" aria-pressed="false">Right</button>
+            <button type="button" data-side="LR" aria-pressed="false" hidden>Both</button>
+          </div>
+        </div>
+      </div>
+      <div class="seg vf-tabs" role="tablist" aria-label="Overlay">
+        <button id="tab-target" role="tab" type="button" aria-selected="true" aria-controls="vf-screen">Against target</button>
+        <button id="tab-predicted" role="tab" type="button" aria-selected="false" aria-controls="vf-screen">Predicted vs measured</button>
+        <button id="tab-before" role="tab" type="button" aria-selected="false" aria-controls="vf-screen">Before vs after</button>
+        <button id="tab-lr" role="tab" type="button" aria-selected="false" aria-controls="vf-screen">Left vs right</button>
+        <button id="tab-spread" role="tab" type="button" aria-selected="false" aria-controls="vf-screen">Positions</button>
+      </div>
+      <div class="plot vf-plot">
+        <svg id="vf-screen" role="img" aria-label="Validation plot" viewBox="0 0 960 360"></svg>
+        <p id="vf-empty" class="plot-empty">The response measured after the fix appears here, against the target and its tolerance.</p>
+      </div>
+      <ol id="vf-lamps" class="vf-lamps" aria-label="Third-octave bands: amber within tolerance, red outside"></ol>
+      <ul id="vf-legend" class="plot-legend" aria-label="Shown curves"></ul>
+      <ul id="vf-lines" class="vf-lines"></ul>
+      <ul id="vf-notes" class="vf-notes" aria-label="Assumptions and notes"></ul>
+    </section>
+
+    <section class="vf-bands" aria-labelledby="bands-h">
+      <div class="card-head">
+        <h2 id="bands-h" class="vf-h">Per third octave, full range</h2>
+        <p id="vf-bands-side" class="hint small"></p>
+      </div>
+      <div class="table-wrap">
+        <table class="vf-table">
+          <thead><tr><th scope="col">Band</th><th scope="col">Measured</th><th scope="col">Target</th><th scope="col">Deviation</th><th scope="col">Limit</th><th scope="col">Predicted</th><th scope="col">L − R</th></tr></thead>
+          <tbody id="vf-band-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="vf-pair">
+      <section class="vf-decay" aria-labelledby="decay-h">
+        <h2 id="decay-h" class="vf-h">Decay, before and after <span id="vf-decay-side" class="hint small"></span></h2>
+        <div class="table-wrap">
+          <table class="vf-table decay">
+            <thead><tr><th scope="col">Octave</th><th scope="col">EDT before</th><th scope="col">EDT after</th><th scope="col">T20 before</th><th scope="col">T20 after</th></tr></thead>
+            <tbody id="vf-decay-rows"></tbody>
+          </table>
+        </div>
+        <p class="hint small">* not reliable: the decay ran into the noise before the range it needs.</p>
+      </section>
+      <section class="vf-step" aria-labelledby="step-h">
+        <h2 id="step-h" class="vf-h">Step response and pre-ringing</h2>
+        <div class="plot vf-step-plot">
+          <svg id="vf-step-screen" role="img" aria-label="Step response of the corrected speaker" viewBox="0 0 480 200"></svg>
+        </div>
+        <p id="vf-prering-text" class="hint">Choose a 1 m speaker sweep under Use earlier measurements › EQ, target and pre-ringing to check the corrected speaker for ringing before the main impulse.</p>
+      </section>
+    </div>
+  </details>
+
+  <section class="card vf-history" id="vf-history" aria-labelledby="history-h">
+    <h2 id="history-h" class="vf-h">Past validations</h2>
+    <p class="hint small" id="vf-history-empty" hidden>None yet: Measure now, above.</p>
+    <ol id="vf-history-list" class="vf-history-list"></ol>
+  </section>
+
+  <details class="card vf-earlier" id="vf-earlier">
+    <summary>Use earlier measurements</summary>
+    <form id="vf-form" class="vf-form" novalidate aria-label="What to check">
+      <div class="vf-fields">
+        <label class="fld"><span class="lbl">Measured after the fix</span>
+          <select id="vf-after" class="sel"></select>
+        </label>
+        <label class="fld"><span class="lbl">Designed from</span>
+          <select id="vf-design" class="sel"></select>
+        </label>
+        <label class="fld"><span class="lbl">The fix</span>
+          <select id="vf-profile" class="sel"><option value="">As measured</option><option value="none">No profile filter</option></select>
+        </label>
+      </div>
+      <div id="vf-pick" class="vf-sub" hidden>
+        <p class="lbl">Sweeps measured after the fix</p>
+        <div class="grid2">
+          <label class="fld"><span class="lbl"><i class="ch-dot l"></i> Left</span><select id="vf-left" class="sel"></select></label>
+          <label class="fld"><span class="lbl"><i class="ch-dot r"></i> Right</span><select id="vf-right" class="sel"></select></label>
+          <label class="fld"><span class="lbl"><i class="ch-dot lr"></i> Both together (L+R, from music)</span><select id="vf-both" class="sel"></select></label>
+        </div>
+      </div>
+      <div id="vf-dpick" class="vf-sub" hidden>
+        <p class="lbl">Sweeps the fix was designed from</p>
+        <div class="grid2">
+          <label class="fld"><span class="lbl"><i class="ch-dot l"></i> Left</span><select id="vf-dleft" class="sel"></select></label>
+          <label class="fld"><span class="lbl"><i class="ch-dot r"></i> Right</span><select id="vf-dright" class="sel"></select></label>
+        </div>
+      </div>
+      <details class="vf-more" id="vf-more">
+        <summary>EQ, target parameters and pre-ringing</summary>
+        <div class="vf-more-grid">
+          <label class="fld"><span class="lbl">EQ</span>
+            <select id="vf-eq" class="sel"><option value="context">As measured</option><option value="unit">The unit's now</option><option value="off">None</option></select>
+          </label>
+          <label class="fld"><span class="lbl">Room gain</span><input id="vf-gain" class="inp mono" type="number" step="0.5" placeholder="4" aria-describedby="tgt-hint"></label>
+          <label class="fld"><span class="lbl">Below (Hz)</span><input id="vf-knee" class="inp mono" type="number" step="1" placeholder="60"></label>
+          <label class="fld"><span class="lbl">Tilt (dB/oct)</span><input id="vf-tilt" class="inp mono" type="number" step="0.1" placeholder="0"></label>
+          <label class="fld"><span class="lbl"><i class="ch-dot l"></i> Speaker left (1 m)</span><select id="vf-spkl" class="sel"></select></label>
+          <label class="fld"><span class="lbl"><i class="ch-dot r"></i> Speaker right (1 m)</span><select id="vf-spkr" class="sel"></select></label>
+          <label class="fld"><span class="lbl">Pre-ringing limit (dB)</span><input id="vf-prering" class="inp mono" type="number" value="-25" step="1" min="-80" max="-6"></label>
+        </div>
+        <label class="check"><input id="vf-simulate" type="checkbox"> Simulate the EQ on setup-mode sweeps</label>
+        <p class="hint small vf-unverified">Whether the unit applies its EQ during a setup-mode sweep is unverified on the unit. A simulated EQ is computed onto the measurement, not measured.</p>
+        <p id="tgt-hint" class="hint small">Room gain and its corner apply to the Default room gain target only; the tilt to any.</p>
+      </details>
+      <div class="vf-run">
+        <button id="vf-run" type="submit" class="btn primary">Check</button>
+        <p id="vf-stage" class="status-line" aria-live="polite"></p>
+      </div>
+    </form>
+  </details>
+</main>
+</body>
+</html>

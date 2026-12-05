@@ -1,0 +1,71 @@
+/* Tune's run view (tunerun.js), shared by Measure and Validate: the room from above with the speaker playing lit
+   (amber left, blue right) and pulsing, the "now" line and the log of what happened. */
+
+.plan { display: grid; grid-template-columns: minmax(10rem, 15rem) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 40rem) { .plan { grid-template-columns: minmax(0, 1fr); } #plan-map { max-width: 15rem; justify-self: center; } }
+#plan-map { width: 100%; height: auto; display: block; }
+#plan-map text { font: 600 11px var(--font); }
+#plan-map .speaker { fill: transparent; stroke-width: 1.5; }
+#plan-map .speaker.l { stroke: var(--left); }
+#plan-map .speaker.r { stroke: var(--right); }
+#plan-map .speaker-name.l { fill: var(--left); }
+#plan-map .speaker-name.r { fill: var(--right); }
+#plan-map .strip-name { fill: var(--text-3); }
+#plan-map .seat { fill: var(--raised); stroke: var(--line-strong); }
+#plan-map .head { fill: none; stroke: var(--line-muted); stroke-dasharray: 2 2; }
+#plan-map .axis { stroke: var(--line); stroke-width: 1; }
+#plan-map .pos circle { fill: var(--surface); stroke: var(--line-muted); stroke-width: 2; }
+#plan-map .pos text { fill: var(--text-2); }
+#plan-map .pos.done circle { fill: var(--ok-bg); stroke: var(--ok); }
+#plan-map .pos.done text { fill: var(--ok); }
+#plan-map .pos.skipped circle { stroke-dasharray: 3 3; opacity: 0.5; }
+#plan-map .pos.skipped text { opacity: 0.5; }
+#plan-map .pos.current circle { fill: var(--accent); stroke: var(--accent); filter: drop-shadow(0 0 6px rgba(245, 165, 36, 0.55)); }
+#plan-map .pos.current text { fill: var(--on-accent); }
+.run-prompt p { margin: 0; font-size: 14px; }
+#plan-map .metre { stroke: var(--line-muted); stroke-dasharray: 2 3; }
+#plan-map .mic.at.l { fill: var(--left); }
+#plan-map .mic.at.r { fill: var(--right); }
+/* The run view: the room beside what happened. */
+.run-card .plan { grid-template-columns: minmax(12rem, 20rem) minmax(0, 1fr); margin-top: 8px; }
+.room-wrap { display: flex; flex-direction: column; gap: 8px; }
+.run-now { margin: 0; min-height: 1.5em; font-size: 14px; color: var(--text); text-align: center; }
+.run-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+#plan-map .axis.playing { stroke-width: 1.5; }
+#plan-map .axis.l.playing { stroke: var(--left); }
+#plan-map .axis.r.playing { stroke: var(--right); }
+#plan-map .speaker.playing { stroke-width: 2.5; }
+#plan-map .speaker.l.playing { fill: rgba(245, 165, 36, 0.18); }
+#plan-map .speaker.r.playing { fill: rgba(108, 180, 255, 0.18); }
+#plan-map .speaker.idle, #plan-map .speaker-name.idle { opacity: 0.3; }
+#plan-map .wave { fill: none; stroke-width: 2; stroke-linecap: round; }
+#plan-map .wave.l { stroke: var(--left); }
+#plan-map .wave.r { stroke: var(--right); }
+#plan-map .mic { fill: var(--text-2); }
+@media (prefers-reduced-motion: no-preference) {
+  #plan-map .wave { animation: wave 1.2s ease-out infinite; opacity: 0; }
+  #plan-map .wave.w2 { animation-delay: 0.2s; }
+  #plan-map .wave.w3 { animation-delay: 0.4s; }
+  #plan-map .speaker.playing { animation: glow 1.2s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) { #plan-map .wave { opacity: 0.6; } }
+@keyframes wave { 0% { opacity: 0; } 30% { opacity: 0.9; } 100% { opacity: 0; } }
+@keyframes glow { 50% { stroke-opacity: 0.55; } }
+
+.run-log {
+  list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px;
+  max-height: 20rem; overflow-y: auto; color: var(--text-2);
+}
+.run-log li { position: relative; padding: 3px 0 3px 18px; }
+.run-log li::before { content: ""; position: absolute; left: 4px; top: 0.75em; width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); }
+.run-log li[data-state="run"] { color: var(--text); font-weight: 600; }
+.run-log li[data-state="run"]::before { background: var(--accent); }
+.run-log li[data-state="done"]::before, .run-log li[data-state="end"]::before { background: var(--ok); }
+.run-log li[data-state="end"] { color: var(--text); }
+.run-log li[data-state="fail"] { color: var(--danger); }
+.run-log li[data-state="fail"]::before { background: var(--danger); }
+.run-log li[data-state="sweep"] { padding-left: 30px; font-size: 12px; }
+.run-log li[data-state="sweep"]::before { left: 16px; width: 4px; height: 4px; }
+.run-log li[data-state="note"] { padding-left: 30px; font-size: 12px; color: var(--accent); }
+.run-log li[data-state="note"]::before { left: 16px; background: var(--accent); }
+.run-log:empty { display: none; }

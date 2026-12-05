@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Always-on odx gateway. Installed by `make install` (deploy/install.sh), which fills in the paths and appends
+     the arguments in ~/Library/Application Support/odx/serve-flags (one per line) to ProgramArguments: writes to
+     the unit (--writes) and the network players (--frontends) are opted into there, never here. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>io.odx.gateway</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__BIN__</string>
+    <string>serve</string>
+    <string>--listen</string><string>:7341</string>
+  </array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>5</integer>
+  <key>StandardOutPath</key><string>__LOG__</string>
+  <key>StandardErrorPath</key><string>__LOG__</string>
+</dict>
+</plist>

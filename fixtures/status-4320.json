@@ -1,0 +1,272 @@
+{
+ "url": "ws://192.0.2.231:4320",
+ "recordedAt": "2026-10-19T09:48:37.572Z",
+ "handshake": {
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+   "system.listComponents": true,
+   "system.extension.dual-batch": true,
+   "DeqxStatus.reading2JSON": true,
+   "DeqxStatus.readIPAddress": true,
+   "DeqxStatus.readDigiBoardVoltage": true,
+   "DeqxStatus.readAnaBoardVoltage": true,
+   "DeqxStatus.getALSACards": true,
+   "DeqxStatus.getGPIOInfo": true,
+   "DeqxStatus.getI2CInfo": true,
+   "DeqxStatus.getFWRevision": true,
+   "DeqxStatus.getOSRevision": true,
+   "DeqxStatus.getCloudServerEnv": true,
+   "DeqxStatus.getOutputSampleRate": true,
+   "DeqxStatus.getOutputFilter": true,
+   "DeqxStatus.getDisplayFPSStatus": true,
+   "DeqxStatus.getScreensaverDelay": true,
+   "DeqxStatus.getScreensaverType": true,
+   "DeqxStatus.getScreensaverBrightness": true,
+   "DeqxStatus.getClockOffset": true,
+   "DeqxStatus.getMeasuringRoom": true,
+   "DeqxStatus.setMeasuringRoom": true,
+   "DeqxStatus.getSourceButtonNames": true,
+   "DeqxStatus.getSourceGains": true,
+   "DeqxStatus.getModelNumber": true,
+   "DeqxStatus.getFreeSpace": true,
+   "DeqxStatus.erasePersistentData": true,
+   "DeqxStatus.setFactoryResetFlag": true
+  }
+ },
+ "calls": [
+  {
+   "method": "DeqxStatus.readIPAddress",
+   "args": [],
+   "ms": 38,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": ",192.0.2.231\n,"
+   }
+  },
+  {
+   "method": "DeqxStatus.readDigiBoardVoltage",
+   "args": [],
+   "ms": 505,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+     "stdErr": false,
+     "SVMB": 11.93,
+     "SV5D": 5.07,
+     "SV3V3D": 3.31,
+     "SV1V8D": 1.8,
+     "SV12V5A": 12.41,
+     "SV_12V5A": -12.63,
+     "SV5VA": 4.98,
+     "FANTACH": 1419
+    }
+   }
+  },
+  {
+   "method": "DeqxStatus.readAnaBoardVoltage",
+   "args": [],
+   "ms": 466,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "result": {
+     "stdErr": false,
+     "S1V2": 1.21,
+     "SAVCC": 4.42,
+     "SAVCCL": 4.42,
+     "SAVCCR": 4.42,
+     "SDAVCCL": 3.33,
+     "SDAVCCR": 3.32,
+     "ZERO": false,
+     "FULLSCALE": true,
+     "PACH1T": -60.31,
+     "PACH2T": -60.31
+    }
+   }
+  },
+  {
+   "method": "DeqxStatus.getALSACards",
+   "args": [],
+   "ms": 169,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 5,
+    "result": ", 0 [deqxdigianasoun]: deqx_digi_anaso - deqx_digi_anasoundcard\n                      deqx_digi_anasoundcard\n 1 [deqxdit0soundca]: deqx_dit0_sound - deqx_dit0_soundcard\n                      deqx_dit0_soundcard\n 2 [deqxdit1soundca]: deqx_dit1_sound - deqx_dit1_soundcard\n                      deqx_dit1_soundcard\n 3 [deqxdit2soundca]: deqx_dit2_sound - deqx_dit2_soundcard\n                      deqx_dit2_soundcard\n,"
+   }
+  },
+  {
+   "method": "DeqxStatus.getGPIOInfo",
+   "args": [],
+   "ms": 112,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 6,
+    "result": ",gpiochip0 - 32 lines:\n\tline   0:      unnamed       unused   input  active-high \n\tline   1:      unnamed       unused   input  active-high \n\tline   2:      unnamed       unused   input  active-high \n\tline   3:      unnamed       unused   input  active-high \n\tline   4:      unnamed       unused   input  active-high \n\tline   5:      unnamed     \"vcc_sd\"  output  active-high [used]\n\tline   6:      unnamed   \"user-led\"  output  active-high [used]\n\tline   7:      unnamed       unused   input  active-high \n\tline   8:      unnamed       unused   input  active-high \n\tline   9:      unnamed       unused   input  active-high \n\tline  10:      unnamed       unused   input  active-high \n\tline  11:      unnamed   \"rotary@0\"   input  active-high [used]\n\tline  12:      unnamed   \"rotary@0\"   input  active-high [used]\n\tline  13:      unnamed    \"gpiomon\"   input  active-high [used]\n\tline  14:      unnamed       unused   input  active-high \n\tline  15:      unnamed       unused   input  active-high \n\tline  16:      unnamed       unused   input  active-high \n\tline  17:      unnamed       unused   input  active-high \n\tline  18:      unnamed       unused   input  active-high \n\tline  19:      unnamed       unused   input  active-high \n\tline  20:      unnamed       unused   input  active-high \n\tline  21:      unnamed        \"sda\"  output  active-high [used open-drain]\n\tline  22:      unnamed        \"scl\"  output  active-high [used open-drain]\n\tline  23:      unnamed       unused   input  active-high \n\tline  24:      unnamed       unused   input  active-high \n\tline  25:      unnamed       unused   input  active-high \n\tline  26:      unnamed       unused   input  active-high \n\tline  27:      unnamed       unused   input  active-high \n\tline  28:      unnamed     \"tf_det\"  output  active-high [used]\n\tline  29:      unnamed       unused   input  active-high \n\tline  30:      unnamed       unused   input  active-high \n\tline  31:      unnamed       unused   input  active-high \ngpiochip1 - 32 lines:\n\tline   0:      unnamed       unused   input  active-high \n\tline   1:      unnamed       unused   input  active-high \n\tline   2:      unnamed       unused   input  active-high \n\tline   3:      unnamed       unused   input  active-high \n\tline   4:      unnamed       unused   input  active-high \n\tline   5:      unnamed       unused   input  active-high \n\tline   6:      unnamed       unused   input  active-high \n\tline   7:      unnamed       unused   input  active-high \n\tline   8:      unnamed       unused   input  active-high \n\tline   9:      unnamed       unused   input  active-high \n\tline  10:      unnamed       unused   input  active-high \n\tline  11:      unnamed       unused   input  active-high \n\tline  12:      unnamed       unused   input  active-high \n\tline  13:      unnamed       unused   input  active-high \n\tline  14:      unnamed       unused   input  active-high \n\tline  15:      unnamed       unused   input  active-high \n\tline  16:      unnamed       unused   input  active-high \n\tline  17:      unnamed       unused   input  active-high \n\tline  18:      unnamed       unused   input  active-high \n\tline  19:      unnamed       unused   input  active-high \n\tline  20:      unnamed       unused   input  active-high \n\tline  21:      unnamed       unused   input  active-high \n\tline  22:      unnamed       unused   input  active-high \n\tline  23:      unnamed       unused   input  active-high \n\tline  24:      unnamed       unused   input  active-high \n\tline  25:      unnamed       unused   input  active-high \n\tline  26:      unnamed       unused   input  active-high \n\tline  27:      unnamed       unused   input  active-high \n\tline  28:      unnamed       unused   input  active-high \n\tline  29:      unnamed       unused   input  active-high \n\tline  30:      unnamed       unused   input  active-high \n\tline  31:      unnamed       unused   input  active-high \ngpiochip2 - 32 lines:\n\tline   0:      unnamed       unused   input  active-high \n\tline   1:      unnamed       unused   input  active-high \n\tline   2:      unnamed       unused   input  active-high \n\tline   3:      unnamed       unused   input  active-high \n\tline   4:      unnamed       unused   input  active-high \n\tline   5:      unnamed       unused   input  active-high \n\tline   6:      unnamed       unused   input  active-high \n\tline   7:      unnamed       unused   input  active-high \n\tline   8:      unnamed       unused   input  active-high \n\tline   9:      unnamed \"bt_default_wake_host\" input active-high [used]\n\tline  10:      unnamed \"bt_default_wake\" input active-high [used]\n\tline  11:      unnamed       unused   input  active-high \n\tline  12:      unnamed       unused   input  active-high \n\tline  13:      unnamed \"bt_default_rts\" input active-high [used]\n\tline  14:      unnamed       unused   input  active-high \n\tline  15:      unnamed      \"reset\"  output   active-low [used]\n\tline  16:      unnamed \"bt_default_reset\" output active-high [used]\n\tline  17:      unnamed       unused   input  active-high \n\tline  18:      unnamed       unused   input  active-high \n\tline  19:      unnamed       unused   input  active-high \n\tline  20:      unnamed       unused   input  active-high \n\tline  21:      unnamed       unused   input  active-high \n\tline  22:      unnamed       unused   input  active-high \n\tline  23:      unnamed       unused   input  active-high \n\tline  24:      unnamed       unused   input  active-high \n\tline  25:      unnamed       unused   input  active-high \n\tline  26:      unnamed       unused   input  active-high \n\tline  27:      unnamed       unused   input  active-high \n\tline  28:      unnamed       unused   input  active-high \n\tline  29:      unnamed       unused   input  active-high \n\tline  30:      unnamed       unused   input  active-high \n\tline  31:      unnamed       unused   input  active-high \ngpiochip3 - 32 lines:\n\tline   0:      unnamed       unused   input  active-high \n\tline   1:      unnamed        \"sda\"  output  active-high [used open-drain]\n\tline   2:      unnamed       unused   input  active-high \n\tline   3:      unnamed       unused   input  active-high \n\tline   4:      unnamed       unused   input  active-high \n\tline   5:      unnamed       unused   input  active-high \n\tline   6:      unnamed       unused   input  active-high \n\tline   7:      unnamed       unused   input  active-high \n\tline   8:      unnamed       unused   input  active-high \n\tline   9:      unnamed       unused   input  active-high \n\tline  10:      unnamed       unused   input  active-high \n\tline  11:      unnamed       unused   input  active-high \n\tline  12:      unnamed        \"scl\"  output  active-high [used open-drain]\n\tline  13:      unnamed       unused   input  active-high \n\tline  14:      unnamed       unused   input  active-high \n\tline  15:      unnamed       unused   input  active-high \n\tline  16:      unnamed       unused   input  active-high \n\tline  17:      unnamed       unused   input  active-high \n\tline  18:      unnamed \"vcc5v0_usb30\" output active-high [used]\n\tline  19:      unnamed       unused   input  active-high \n\tline  20:      unnamed       unused   input  active-high \n\tline  21:      unnamed       unused   input  active-high \n\tline  22:      unnamed       unused   input  active-high \n\tline  23:      unnamed       unused   input  active-high \n\tline  24:      unnamed       unused   input  active-high \n\tline  25:      unnamed       unused   input  active-high \n\tline  26:      unnamed       unused   input  active-high \n\tline  27:      unnamed       unused   input  active-high \n\tline  28:      unnamed       unused   input  active-high \n\tline  29:      unnamed       unused   input  active-high \n\tline  30:      unnamed       unused   input  active-high \n\tline  31:      unnamed       unused   input  active-high \ngpiochip4 - 32 lines:\n\tline   0:      unnamed       unused   input  active-high \n\tline   1:      unnamed       unused   input  active-high \n\tline   2:      unnamed       unused   input  active-high \n\tline   3:      unnamed       unused   input  active-high \n\tline   4:      unnamed \"pi-led-green\" output active-low [used]\n\tline   5:      unnamed       unused   input  active-high \n\tline   6:      unnamed       unused   input  active-high \n\tline   7:      unnamed       unused   input  active-high \n\tline   8:      unnamed       unused   input  active-high \n\tline   9:      unnamed       unused   input  active-high \n\tline  10:      unnamed       unused   input  active-high \n\tline  11:      unnamed       unused   input  active-high \n\tline  12:      unnamed       unused   input  active-high \n\tline  13:      unnamed       unused   input  active-high \n\tline  14:      unnamed       unused   input  active-high \n\tline  15:      unnamed \"pwr-led-red\" output active-low [used]\n\tline  16:      unnamed       unused   input  active-high \n\tline  17:      unnamed       unused   input  active-high \n\tline  18:      unnamed \"mdio-reset\"  output  active-high [used]\n\tline  19:      unnamed       unused   input  active-high \n\tline  20:      unnamed        \"sda\"  output  active-high [used open-drain]\n\tline  21:      unnamed       unused   input  active-high \n\tline  22:      unnamed        \"scl\"  output  active-high [used open-drain]\n\tline  23:      unnamed       unused   input  active-high \n\tline  24:      unnamed       unused   input  active-high \n\tline  25:      unnamed       unused   input  active-high \n\tline  26:      unnamed       unused   input  active-high \n\tline  27:      unnamed       unused   input  active-high \n\tline  28:      unnamed       unused   input  active-high \n\tline  29:      unnamed       unused   input  active-high \n\tline  30:      unnamed       unused   input  active-high \n\tline  31:      unnamed       unused   input  active-high \ngpiochip5 - 3 lines:\n\tline   0:      unnamed       unused   input  active-high \n\tline   1:      unnamed       unused   input  active-high \n\tline   2:      unnamed       unused   input  active-high \ngpiochip6 - 16 lines:\n\tline   0:       \"DREN\"       unused  output  active-high \n\tline   1:       \"XRST\"       unused   input  active-high \n\tline   2:      \"nXSEL\"      \"nxsel\"  output  active-high [used]\n\tline   3:      \"nASEL\"      \"nasel\"  output  active-high [used]\n\tline   4:      \"nHSEL\"      \"nhsel\"  output  active-high [used]\n\tline   5:    \"CLKEN44\"  \"clk-pen44\"  output  active-high [used]\n\tline   6:    \"CLKEN48\"  \"clk-pen48\"  output  active-high [used]\n\tline   7:     \"CLKPEN\"    \"clk-pen\"  output  active-high [used]\n\tline   8:      \"SPSEN\"       unused  output  active-high \n\tline   9:       \"SACK\"       unused   input  active-high \n\tline  10:       \"SREQ\"       unused   input  active-high \n\tline  11:       \"SDET\"       unused   input  active-high \n\tline  12:    \"I2STEST\"       unused   input  active-high \n\tline  13:       \"ABEN\"       unused  output  active-high \n\tline  14:       \"DBEN\"       unused  output  active-high \n\tline  15:       \"FPEN\"       unused  output  active-high \ngpiochip7 - 16 lines:\n\tline   0:       \"DSEN\"       unused  output  active-high \n\tline   1:      \"PSSEN\"       unused  output  active-high \n\tline   2:       \"ASEN\"       unused  output  active-high \n\tline   3:     \"FANOFF\"       unused  output  active-high \n\tline   4:    \"FANFAST\"       unused  output  active-high \n\tline   5:     \"AUX1EN\"       unused  output  active-high \n\tline   6:     \"AUX2EN\"       unused  output  active-high \n\tline   7:  \"DEBUG_LED\"        \"led\"  output  active-high [used]\n\tline   8:    \"AUX1_IN\"       unused   input  active-high \n\tline   9:    \"AUX2_IN\"       unused   input  active-high \n\tline  10:    \"nSPSFLT\"       unused   input  active-high \n\tline  11:     \"nSV48V\"       unused   input  active-high \n\tline  12:      \"DRINT\"       unused   input  active-high \n\tline  13:      \"ABINT\"       unused   input  active-high \n\tline  14:      \"DBINT\"       unused   input  active-high \n\tline  15:      \"FPINT\"       unused   input  active-high \ngpiochip8 - 16 lines:\n\tline   0:        \"R0n\"     \"r0-led\"  output   active-low [used]\n\tline   1:        \"R1n\"     \"r1-led\"  output   active-low [used]\n\tline   2:        \"R2n\"     \"r2-led\"  output   active-low [used]\n\tline   3:        \"G0n\"     \"g0-led\"  output   active-low [used]\n\tline   4:        \"G1n\"     \"g1-led\"  output   active-low [used]\n\tline   5:        \"G2n\"     \"g2-led\"  output   active-low [used]\n\tline   6:        \"B0n\"     \"b0-led\"  output   active-low [used]\n\tline   7:        \"B1n\"     \"b1-led\"  output   active-low [used]\n\tline   8:        \"B2n\"     \"b2-led\"  output   active-low [used]\n\tline   9:      \"nQPEN\"       unused  output  active-high \n\tline  10:      \"nIREN\"       unused  output  active-high \n\tline  11:       \"HPEN\"       unused  output  active-high \n\tline  12:       \"PICK\"       unused   input  active-high \n\tline  13:     \"nHPDET\"       unused   input  active-high \n\tline  14:      \"76p15\"       unused   input  active-high \n\tline  15:      \"76p16\"       unused   input  active-high \ngpiochip9 - 16 lines:\n\tline   0:       \"RSLI\"       \"rsli\"  output  active-high [used]\n\tline   1:      \"RSMIC\"      \"rsmic\"  output  active-high [used]\n\tline   2:      \"RSPHO\"      \"rspho\"  output  active-high [used]\n\tline   3:      \"DACEN\"       unused  output  active-high \n\tline   4:      \"ADCEN\"       unused  output  active-high \n\tline   5:       \"HPUM\"       unused   input  active-high \n\tline   6:        \"MUM\"       unused  output  active-high \n\tline   7: \"ANADEBUGLED\" \"mute\" output active-high [used]\n\tline   8:     \"PAPSEN\"       unused  output  active-high \n\tline   9:     \"PAMUTE\"       unused  output  active-high \n\tline  10:     \"ADCLIP\"       unused   input  active-high \n\tline  11:       \"nPPE\"       \"nppe\"  output  active-high [used]\n\tline  12:     \"nPPDET\"       unused   input  active-high \n\tline  13:    \"nPACLIP\"       unused   input  active-high \n\tline  14:     \"nPADCF\"       unused   input  active-high \n\tline  15:     \"nPAPGD\"       unused   input  active-high \n,"
+   }
+  },
+  {
+   "method": "DeqxStatus.getI2CInfo",
+   "args": [],
+   "ms": 317,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 7,
+    "result": ",i2c-3\ti2c       \trk3x-i2c                        \tI2C adapter\ni2c-8\ti2c       \ti2c7                            \tI2C adapter\ni2c-6\ti2c       \ti2c9                            \tI2C adapter\ni2c-0\ti2c       \trk3x-i2c                        \tI2C adapter\ni2c-7\ti2c       \ti2c6@0                          \tI2C adapter\nbus 3 :\n     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f\n00:          -- -- -- -- -- -- -- -- -- -- -- -- -- \n10: UU -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- \n20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- \n30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- \n40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- \n50: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- \n60: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- \n70: -- -- -- -- UU UU UU --                         \nbus 8 :\n     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f\n00:          -- -- -- -- -- -- -- -- -- -- -- -- -- \n10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- \n20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- \n30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- \n40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- \n50: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- \n60: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- \n70: UU -- -- -- -- -- -- --                         \nbus 6 :\n     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f\n00:          -- -- -- -- -- -- -- -- -- -- -- -- -- \n10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- \n20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- \n30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- \n40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- \n50: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- \n60: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- \n70: UU UU UU -- -- -- -- --                         \nbus 0 :\n     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f\n00:          -- -- -- -- -- -- -- -- -- -- -- -- -- \n10: -- -- -- -- -- -- -- -- -- -- -- -- UU -- -- -- \n20: UU -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- \n30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- \n40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- \n50: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- \n60: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- \n70: -- -- -- -- -- -- -- --                         \nbus 7 :\n     0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f\n00:          -- -- -- -- -- -- -- -- -- -- -- -- -- \n10: UU -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- \n20: UU -- -- -- 24 -- -- -- -- -- -- -- -- -- -- -- \n30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- \n40: -- -- -- -- -- -- -- -- UU -- -- -- -- -- -- -- \n50: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- \n60: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- \n70: -- -- -- -- UU -- -- --                         \n,"
+   }
+  },
+  {
+   "method": "DeqxStatus.getFWRevision",
+   "args": [],
+   "ms": 77,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 8,
+    "result": ",1.18\n,"
+   }
+  },
+  {
+   "method": "DeqxStatus.getOSRevision",
+   "args": [],
+   "ms": 26,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 9,
+    "result": ",1.4.177,"
+   }
+  },
+  {
+   "method": "DeqxStatus.getCloudServerEnv",
+   "args": [],
+   "ms": 21,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 10,
+    "result": ",prod,"
+   }
+  },
+  {
+   "method": "DeqxStatus.getOutputSampleRate",
+   "args": [],
+   "ms": 77,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 11,
+    "result": ",192,"
+   }
+  },
+  {
+   "method": "DeqxStatus.getOutputFilter",
+   "args": [],
+   "ms": 22,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 12,
+    "result": ",40,"
+   }
+  },
+  {
+   "method": "DeqxStatus.getDisplayFPSStatus",
+   "args": [],
+   "ms": 34,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 13,
+    "result": ",false,"
+   }
+  },
+  {
+   "method": "DeqxStatus.getScreensaverDelay",
+   "args": [],
+   "ms": 94,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 14,
+    "result": ",31,"
+   }
+  },
+  {
+   "method": "DeqxStatus.getScreensaverType",
+   "args": [],
+   "ms": 22,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 15,
+    "result": ",clock-analogue,"
+   }
+  },
+  {
+   "method": "DeqxStatus.getScreensaverBrightness",
+   "args": [],
+   "ms": 26,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 16,
+    "result": ",60,"
+   }
+  },
+  {
+   "method": "DeqxStatus.getClockOffset",
+   "args": [],
+   "ms": 98,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 17,
+    "result": "0"
+   }
+  },
+  {
+   "method": "DeqxStatus.getMeasuringRoom",
+   "args": [],
+   "ms": 29,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 18,
+    "result": "0"
+   }
+  },
+  {
+   "method": "DeqxStatus.getSourceButtonNames",
+   "args": [],
+   "ms": 27,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 19,
+    "result": ",{\"aes\":\"AES-3\",\"stream\":\"stream\",\"coax\":\"coax\",\"phono\":\"phono\",\"opt1\":\"opt 1\",\"rca\":\"RCA\",\"opt2\":\"opt 2\",\"xlr\":\"XLR\",\"usb\":\"USB\"},"
+   }
+  },
+  {
+   "method": "DeqxStatus.getSourceGains",
+   "args": [],
+   "ms": 95,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 20,
+    "result": ",OPTICAL1=0\nOPTICAL2=0\nCOAX=0\nAES=0\nRCA=0\nXLR=0\nPHONO=0\nSTREAMING=0\nUSB=0\n,"
+   }
+  },
+  {
+   "method": "DeqxStatus.getModelNumber",
+   "args": [],
+   "ms": 191,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 21,
+    "result": ",Pre-8,"
+   }
+  },
+  {
+   "method": "DeqxStatus.getFreeSpace",
+   "args": [],
+   "ms": 19,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 22,
+    "result": ",Filesystem           1K-blocks      Used Available Use% Mounted on\n/dev/root               499284    214712    247876  46% /\n,"
+   }
+  }
+ ],
+ "unsolicited": []
+}

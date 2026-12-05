@@ -1,0 +1,422 @@
+/* odx design system (the 2026-11 redesign, boards 00–09): tokens, base components and the shared shell.
+   One dark theme, as the design defines only that. Load after app.css: it re-points app.css's own variables at
+   these tokens, so the pages not yet redesigned take the same palette. */
+
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/inter.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/jetbrains-mono.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Surfaces, darkest first. */
+  --bg: #0E1013;
+  --bg-bar: #121418;
+  --surface: #16191E;
+  --raised: #1D2127;
+  --control: #23272E;
+  --control-hover: #2B3038;
+  /* Lines. */
+  --line: #2A2F37;
+  --line-strong: #343A43;
+  --line-soft: #22262D;
+  --line-muted: #4A515C;
+  /* Text: all three pass WCAG AA (4.5:1) on --surface and --raised. */
+  --text: #ECEEF1;
+  --text-2: #A8AEB8;
+  --text-3: #868D98;
+  /* Accent: amber. Also the Left channel. */
+  --accent: #F5A524;
+  --accent-hover: #FFB940;
+  --on-accent: #1A1204;
+  --accent-bg: #2A2418;
+  --link: #F5B547;
+  --link-hover: #FFD08A;
+  /* Channels: Left = amber, Right = blue, everywhere; both speakers together (L+R) = the text's white. */
+  --left: #F5A524;
+  --right: #6CB4FF;
+  --both: #ECEEF1;
+  /* States. */
+  --ok: #46D39A;
+  --ok-bg: #1F3A2E;
+  --danger: #FF7A7A;
+  --danger-bg: #3A1E1E;
+  --danger-line: #6B2E2E;
+  --danger-text: #FFD6D6;
+  /* Type. */
+  --font: "Inter", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* Radii by size of thing. */
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --r-2xl: 20px;
+  --r-pill: 999px;
+  --gutter: 32px;
+  --page-max: 1360px;
+  --tabbar-h: 0px;
+
+  /* app.css's variables, re-pointed at the tokens. */
+  --panel: var(--bg);
+  --plate: var(--surface);
+  --groove: var(--control);
+  --ink: var(--text);
+  --steel: var(--text-2);
+  --hairline: var(--line);
+  --lamp: var(--accent);
+  --lamp-glow: rgba(245, 165, 36, 0.45);
+  --alarm: var(--danger);
+  --bevel-hi: rgba(255, 255, 255, 0.03);
+  --bevel-lo: rgba(0, 0, 0, 0.5);
+  --brush: transparent;
+  --focus: var(--accent);
+  color-scheme: dark;
+}
+@media (max-width: 40rem) {
+  :root { --gutter: 16px; --tabbar-h: 64px; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+button, select, input, textarea { font: inherit; color: inherit; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 15px/1.5 var(--font);
+  font-stretch: normal;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--link); }
+a:hover { color: var(--link-hover); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[hidden] { display: none !important; }
+
+/* ---- page frame ---------------------------------------------------------------------------------------------- */
+.page {
+  max-width: var(--page-max); margin: 0 auto;
+  padding: 28px var(--gutter) calc(64px + var(--tabbar-h));
+  display: flex; flex-direction: column; gap: 20px;
+}
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.page-head h1 { margin: 0; font-size: 32px; line-height: 1.15; letter-spacing: -0.02em; font-weight: 700; }
+.page-head p { margin: 6px 0 0; color: var(--text-2); font-size: 16px; line-height: 1.5; max-width: 62ch; }
+
+/* ---- cards and labels ---------------------------------------------------------------------------------------- */
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 24px;
+  min-width: 0;
+}
+.well { background: var(--raised); border-radius: var(--r-lg); padding: 16px; min-width: 0; }
+.eyebrow { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
+.lbl { font-size: 13px; color: var(--text-2); }
+.hint { color: var(--text-2); }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+/* ---- buttons ------------------------------------------------------------------------------------------------- */
+.btn {
+  font: inherit; font-size: 14px; font-weight: 600; color: var(--text);
+  background: var(--control); border: 1px solid var(--line-strong); border-radius: var(--r-md);
+  min-height: 44px; padding: 0 16px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
+}
+.btn:hover { background: var(--control-hover); color: var(--text); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary:hover { background: var(--accent-hover); }
+.btn.quiet { background: transparent; border-color: transparent; color: var(--text-2); }
+.btn.quiet:hover { color: var(--text); background: var(--control); }
+.btn.danger { background: transparent; border-color: var(--danger); color: var(--danger-text); }
+.btn.small { min-height: 32px; font-size: 13px; padding: 0 12px; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+.link-btn {
+  font: inherit; font-size: 14px; font-weight: 500; color: var(--link); background: none; border: 0; padding: 0;
+  cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em;
+}
+.link-btn:hover { color: var(--link-hover); }
+
+/* Selectable tiles: the selected one gets an amber ring and a check, never colour alone. */
+.tile {
+  font: inherit; text-align: left; cursor: pointer; color: var(--text);
+  background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-lg);
+  padding: 12px 14px; min-height: 64px; display: flex; flex-direction: column; gap: 4px; min-width: 0;
+}
+.tile:hover { border-color: var(--line-muted); }
+.tile[aria-pressed="true"], .tile[aria-checked="true"] {
+  border-color: var(--accent); background: var(--accent-bg); box-shadow: inset 0 0 0 1px var(--accent);
+}
+.tile-name { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; }
+.tile-sub { font-size: 12px; color: var(--text-2); }
+.ico-check { width: 16px; height: 16px; flex: none; visibility: hidden; }
+[aria-pressed="true"] > .tile-name > .ico-check, [aria-checked="true"] > .tile-name > .ico-check { visibility: visible; }
+.tile:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* A real on/off switch. */
+.switch {
+  position: relative; flex: none; width: 52px; height: 32px; border-radius: var(--r-pill); border: 0; padding: 0;
+  cursor: pointer; background: var(--line-strong);
+}
+.switch::after {
+  content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: var(--r-pill);
+  background: var(--text-2); transition: left 120ms ease-out;
+}
+.switch[aria-checked="true"] { background: var(--accent); }
+.switch[aria-checked="true"]::after { left: 24px; background: var(--on-accent); }
+.switch:disabled { opacity: 0.4; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { .switch::after { transition: none; } }
+
+/* Fields. */
+.sel, .inp {
+  font: inherit; font-size: 14px; color: var(--text); background: var(--raised); border: 1px solid var(--line-strong);
+  border-radius: var(--r-md); min-height: 44px; padding: 0 12px; width: 100%; box-sizing: border-box;
+}
+.fld { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+
+/* Segmented control and radio cards. */
+.seg { display: inline-flex; flex-wrap: wrap; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-md); padding: 3px; gap: 2px; }
+.seg button {
+  font: inherit; font-size: 13px; font-weight: 500; flex: 1; min-height: 36px; border: 0; border-radius: var(--r-sm);
+  background: transparent; color: var(--text-2); cursor: pointer; padding: 0 12px;
+}
+.seg button[aria-pressed="true"], .seg button[aria-checked="true"] { background: var(--control); color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+
+/* Channel marks: Left amber, Right blue. */
+.ch-l { color: var(--left); }
+.ch-r { color: var(--right); }
+.ch-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
+.ch-dot.l { background: var(--left); }
+.ch-dot.r { background: var(--right); }
+.ch-dot.lr { background: var(--both); }
+
+/* Level bars. */
+.lvl { position: relative; height: 8px; border-radius: 4px; background: var(--control); overflow: hidden; flex: 1; min-width: 3rem; }
+.lvl > i { position: absolute; inset: 0 auto 0 0; width: calc(var(--level, 0) * 100%); border-radius: inherit; background: var(--left); }
+.lvl.r > i { background: var(--right); }
+.lvl[data-clip="true"] > i { background: var(--danger); }
+@media (prefers-reduced-motion: no-preference) { .lvl > i { transition: width 60ms linear; } }
+
+kbd {
+  font-family: var(--mono); font-size: 12px; padding: 2px 6px; border-radius: 5px;
+  border: 1px solid var(--line-strong); background: var(--control); color: var(--text);
+}
+
+/* ---- review panel: what a write will change, before it is sent ------------------------------------------------ */
+.review {
+  border: 1px solid var(--accent); border-radius: var(--r-lg); background: var(--accent-bg); padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.review h3 { margin: 0; font-size: 15px; }
+.review ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.review li { display: flex; gap: 8px; align-items: baseline; }
+.review li::before { font-family: var(--mono); width: 1ch; flex: none; }
+.review li[data-kind="added"]::before { content: "+"; color: var(--ok); }
+.review li[data-kind="removed"]::before { content: "−"; color: var(--danger); }
+.review li[data-kind="changed"]::before { content: "~"; color: var(--accent); }
+.review li[data-kind="note"]::before { content: "·"; color: var(--text-2); }
+.review-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.review li[data-kind="stale"] { font-weight: 600; color: var(--text); }
+.review li[data-kind="stale"]::before { content: "!"; color: var(--accent); }
+/* An interrupted measurement run (shell.js): the way back, first in the page's column on every Tune and Listen page. */
+.restore-banner { max-width: 60rem; box-sizing: border-box; }
+header.shell + .restore-banner { margin: 12px var(--gutter) 0; } /* a page without the shared column */
+.restore-banner[hidden] { display: none; }
+.restore-banner p { margin: 0; font-size: 14px; }
+.restore-banner .error { color: var(--danger-text); font-weight: 600; }
+
+/* ---- toasts: notices and Undo ---------------------------------------------------------------------------------- */
+.toasts {
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: 80;
+  bottom: calc(16px + var(--tabbar-h) + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 8px; width: min(36rem, calc(100vw - 2 * var(--gutter)));
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 16px;
+  border-radius: var(--r-lg); background: var(--control); border: 1px solid var(--line-strong); color: var(--text);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); font-size: 14px;
+}
+.toast > span { flex: 1; min-width: 0; }
+.toast .btn { min-height: 36px; }
+/* The pages' own error line (#notice) takes the toast look. */
+.notice {
+  background: var(--danger-bg) !important; color: var(--danger-text) !important; border: 1px solid var(--danger-line);
+  border-radius: var(--r-lg) !important; z-index: 90;
+  bottom: calc(16px + var(--tabbar-h) + env(safe-area-inset-bottom)) !important;
+}
+
+/* ---- the shell: navigation, status strip, setup-mode banner, Tune steps, Library sections ----------------------- */
+header.shell {
+  position: sticky; top: 0; z-index: 60; background: var(--bg); border-bottom: 1px solid var(--line);
+  padding-top: env(safe-area-inset-top);
+}
+.shell-row {
+  max-width: var(--page-max); margin: 0 auto; padding: 12px var(--gutter);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px;
+}
+.brand { display: flex; align-items: baseline; gap: 8px; text-decoration: none; color: var(--text); }
+.brand:hover { color: var(--text); }
+.brand b { font-weight: 800; letter-spacing: 0.06em; font-size: 17px; }
+.brand span { font-size: 14px; color: var(--text-2); }
+.main-nav { display: flex; gap: 4px; }
+.main-nav a {
+  padding: 8px 14px; border-radius: var(--r-sm); font-size: 14px; font-weight: 500; text-decoration: none; color: var(--text-2);
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.main-nav a:hover { color: var(--text); }
+.main-nav a[aria-current="page"] { background: var(--control); color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+.main-nav svg { display: none; }
+
+.status-strip { flex: 1 1 auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; font-size: 13px; min-width: 0; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: var(--r-sm);
+  background: var(--surface); border: 1px solid var(--line); color: var(--text-2); white-space: nowrap; min-width: 0;
+}
+.chip strong { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; max-width: 16rem; }
+.chip.vol { font-family: var(--mono); color: var(--text); }
+.chip.conn, #conn.chip { background: transparent; border-color: transparent; margin: 0; }
+.conn-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); flex: none; }
+body[data-online="true"] .conn-dot { background: var(--ok); }
+header.shell #conn .lamp { display: none; }
+
+/* Setup mode: the strip turns red and says how to bring the music back, on every page. */
+header.shell[data-setup="true"] { border-bottom-color: var(--danger-line); }
+header.shell[data-setup="true"] .status-strip .chip:not(.conn) { background: var(--danger-bg); border-color: var(--danger-line); color: var(--danger-text); }
+header.shell[data-setup="true"] .status-strip .chip strong { color: var(--danger-text); }
+
+/* Write classes the gateway does not allow (writes.js): the strip says so once; each control of an off class is
+   disabled, with why in its title. */
+.chip.writes { color: var(--text); font-weight: 600; }
+[data-writes-off] { cursor: not-allowed; }
+a[data-writes-off], [aria-disabled="true"][data-writes-off] { opacity: 0.45; }
+.setup-banner { background: var(--danger-bg); border-top: 1px solid var(--danger-line); }
+.setup-banner .shell-row { padding-top: 10px; padding-bottom: 10px; gap: 10px 14px; }
+.setup-banner p { flex: 1 1 18rem; margin: 0; color: var(--danger-text); font-size: 14px; }
+.setup-banner svg { flex: none; }
+
+/* Second row: Tune steps or Library sections. */
+.subnav { border-top: 1px solid var(--line-soft); background: var(--bg-bar); }
+.subnav .shell-row { padding-top: 8px; padding-bottom: 8px; gap: 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.subnav .shell-row::-webkit-scrollbar { display: none; }
+header.shell .tune-tabs { display: flex; gap: 28px; }
+header.shell .tune-tab {
+  display: inline-flex; align-items: baseline; gap: 8px; padding: 6px 2px; text-decoration: none; white-space: nowrap;
+  font-size: 14px; font-weight: 500; color: var(--text-2);
+}
+header.shell .tune-tab:hover { color: var(--text); }
+header.shell .tune-tab[aria-current="page"] { color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+header.shell .tab-meta { font-size: 12px; font-weight: 400; color: var(--text-3); }
+/* Done: a quiet dot before the status, not a check: these are pages to visit, not boxes to tick. */
+header.shell .tune-tab[data-done="true"] .tab-meta::before {
+  content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%;
+  background: var(--ok); vertical-align: 1px;
+}
+header.shell .sections { display: flex; gap: 20px; }
+header.shell .sections a {
+  font-size: 14px; font-weight: 500; color: var(--text-2); text-decoration: none; padding: 6px 2px; white-space: nowrap;
+}
+header.shell .sections a:hover { color: var(--text); }
+header.shell .sections a[aria-current="page"] { color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+header.shell .step-sub { font-size: 13px; color: var(--text-2); margin-left: auto; white-space: nowrap; display: flex; gap: 12px; }
+header.shell .step-sub a[aria-current="page"] { color: var(--text); font-weight: 600; text-decoration: none; }
+
+/* Phone: the destinations move to a bottom tab bar; the strip scrolls sideways inside itself, never the page. */
+@media (max-width: 40rem) {
+  .shell-row { gap: 8px 12px; }
+  .main-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; justify-content: space-around; gap: 0;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--bg-bar);
+  }
+  .main-nav a {
+    flex-direction: column; gap: 4px; font-size: 11px; min-width: 64px; min-height: 52px; justify-content: center;
+    padding: 4px 0; border-radius: var(--r-sm);
+  }
+  .main-nav a[aria-current="page"] { background: transparent; box-shadow: none; color: var(--accent); }
+  .main-nav svg { display: block; }
+  .status-strip { flex: 1 1 100%; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+  .status-strip::-webkit-scrollbar { display: none; }
+  .status-strip .chip { flex: none; }
+  .status-strip .chip strong { max-width: none; }
+  .chip.conn, #conn.chip { order: -1; padding-left: 0; }
+  .brand { margin-right: auto; }
+}
+
+/* ---- the older pages inside the new shell ----------------------------------------------------------------------- */
+.setup-layout, .an-layout, .eq-layout, .vf-layout, .rec-layout, .sys-layout { padding-bottom: calc(3rem + var(--tabbar-h)); }
+
+/* ---- dialogs, overflow menus, disabled-with-a-reason, the Tune and Library pages' shared parts --------- */
+.dlg {
+  background: var(--surface); color: var(--text); border: 1px solid var(--line-strong); border-radius: var(--r-xl);
+  padding: 20px 22px; width: min(30rem, calc(100vw - 2 * var(--gutter))); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+}
+.dlg::backdrop { background: rgba(8, 9, 11, 0.7); }
+.dlg h2 { margin: 0 0 10px; font-size: 18px; }
+.dlg p, .dlg ul { margin: 0 0 12px; color: var(--text-2); font-size: 14px; }
+.dlg ul { padding-left: 18px; }
+.dlg-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+.menu {
+  position: absolute; z-index: 75; margin-top: 4px; min-width: 12rem; padding: 6px; display: flex; flex-direction: column;
+  background: var(--control); border: 1px solid var(--line-strong); border-radius: var(--r-md); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+.menu button {
+  font: inherit; font-size: 14px; text-align: left; color: var(--text); background: transparent; border: 0;
+  border-radius: var(--r-sm); padding: 9px 12px; min-height: 40px; cursor: pointer;
+}
+.menu button:hover, .menu button:focus-visible { background: var(--control-hover); }
+.menu button.danger { color: var(--danger); }
+.menu button:disabled { opacity: 0.45; cursor: not-allowed; }
+.menu-wrap { position: relative; display: inline-block; }
+
+/* A disabled action's reason, inline, with its one-click fix. */
+.why { margin: 6px 0 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--text-2); }
+.why::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
+
+/* Status badges: a good take, mostly noise, archived. */
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: var(--r-pill); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.badge.ok { background: var(--ok-bg); color: var(--ok); }
+.badge.warn { background: var(--accent-bg); color: var(--accent); }
+.badge.bad { background: var(--danger-bg); color: var(--danger); }
+.badge.muted { background: var(--control); color: var(--text-2); }
+
+/* Numbered card headings (Measure: 1 What, 2 How, 3 Sweep). */
+.card-title { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 16px; font-weight: 700; }
+.card-title .n {
+  display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: var(--r-pill); flex: none;
+  font-size: 12px; font-weight: 700; background: var(--control); color: var(--text-2);
+}
+
+/* Plots on the new pages: an SVG that fills its frame; the frame keeps a height on a phone. */
+.plot { position: relative; width: 100%; min-width: 0; }
+.plot svg { display: block; width: 100%; height: 100%; }
+.plot-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--text-2); }
+.plot-legend li { display: inline-flex; align-items: center; gap: 8px; }
+.plot-legend i { display: inline-block; width: 16px; height: 0; border-top: 2px solid currentColor; }
+.plot-empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--text-3); font-size: 14px; text-align: center; padding: 16px; }
+
+/* Summary tiles (Validate). */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 12px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 16px 18px; min-width: 0; }
+.stat .lbl { display: block; margin-bottom: 6px; }
+.stat b { display: block; font: 600 30px/1.1 var(--mono); }
+.stat small { display: block; margin-top: 6px; color: var(--text-2); font-size: 13px; }
+
+/* Two-column page body: a narrow column of settings and a wide one of results; one column on a phone. */
+.cols { display: grid; grid-template-columns: minmax(18rem, 26rem) minmax(0, 1fr); gap: 20px; align-items: start; }
+.cols > * { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+@media (max-width: 64rem) { .cols { grid-template-columns: minmax(0, 1fr); } }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 40rem) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+.next-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.status-line { margin: 8px 0 0; font-size: 14px; color: var(--text-2); min-height: 1.5em; }

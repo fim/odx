@@ -1,0 +1,13 @@
+{
+  "note": "The layout of the FIR files in a profile the unit exports (a full-range correction on outputs 2 and 3, 2026-11-08), reduced to what the packing check needs: the size and header of both files, and the hash of the bypass, which is a unit impulse at tap 0 on outputs 2 and 3 and silence elsewhere. See internal/correct/profile_test.go.",
+  "fir": {
+    "bytes": 131152,
+    "header": "5249464648f0ff7f57415645666d742028000000feff080080bb00000070170020002000160020003f0600000100000000001000800000aa00389b71666163740400000080ffff036461746100f0ff7f"
+  },
+  "firBypass": {
+    "maxCoeff": 1,
+    "bytes": 131152,
+    "sha256": "b7cd6dd686d1b7e3a9a29e034e33b1f5d7c122bc90e1dea98c7dd80018416c04",
+    "header": "5249464648f0ff7f57415645666d742028000000feff080080bb00000070170020002000160020003f0600000100000000001000800000aa00389b71666163740400000080ffff036461746100f0ff7f"
+  }
+}

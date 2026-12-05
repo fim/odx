@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0E1013">
+<title>Room EQ · odx</title>
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ds.css">
+<link rel="stylesheet" href="roomeq.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316191E'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23F5A524'/%3E%3C/svg%3E">
+<script type="module" src="shell.js"></script>
+<script type="module" src="roomeq.js"></script>
+</head>
+<body data-online="false">
+<main class="page req-page" id="main">
+  <div class="page-head">
+    <div>
+      <h1>Room EQ</h1>
+      <p id="page-sub">Bass cuts for your seat, from one sweep per side or an average of positions. Nothing reaches the unit until you send it.</p>
+    </div>
+    <label class="fld req-start">Start from <select id="source" class="sel"></select></label>
+  </div>
+
+  <div class="cols req-cols">
+    <div class="req-main">
+      <section class="card req-graph" aria-labelledby="graph-h">
+        <div class="card-head">
+          <h2 id="graph-h" class="req-h">Response at your seat</h2>
+          <div id="side-group" class="seg" role="group" aria-label="Side shown">
+            <button type="button" data-side="L" aria-pressed="true">Left</button>
+            <button type="button" data-side="R" aria-pressed="false">Right</button>
+            <button type="button" data-side="B" aria-pressed="false">Both</button>
+          </div>
+        </div>
+        <div class="plot req-plot">
+          <canvas id="screen" class="req-screen" tabindex="0" aria-label="EQ graph. Drag a band's handle to set its frequency and gain; the wheel or a pinch sets its Q. With a band selected, the arrow keys move it and [ and ] change its Q. Double-click to add a band."></canvas>
+          <p id="screen-msg" class="plot-empty">Loading measurements…</p>
+        </div>
+        <div class="req-strip">
+          <ul id="legend" class="plot-legend"></ul>
+          <p class="req-hint">Drag a handle to move a band; scroll on it to change Q.</p>
+        </div>
+        <p class="req-readout" aria-live="off"><output id="readout">Point at the graph for a reading.</output></p>
+        <ul id="warnings" class="req-warnings" aria-live="polite"></ul>
+      </section>
+
+      <section class="card req-bands" aria-labelledby="bands-h">
+        <div class="card-head">
+          <h2 id="bands-h" class="req-h">Bands</h2>
+          <p id="totals" class="req-totals"></p>
+        </div>
+        <div class="band-wrap">
+          <table class="band-table">
+            <thead><tr>
+              <th scope="col">#</th><th scope="col">On</th><th scope="col">Channel</th><th scope="col">Frequency</th>
+              <th scope="col">Gain</th><th scope="col">Q</th><th scope="col"><span class="sr-only">Delete</span></th>
+            </tr></thead>
+            <tbody id="bands"></tbody>
+          </table>
+        </div>
+        <p id="no-bands" class="req-empty" hidden>No bands. Add one, double-click the graph, or propose cuts.</p>
+        <div class="req-row">
+          <button id="add" class="btn small" type="button">Add band</button>
+        </div>
+        <div id="set-notes"></div>
+      </section>
+    </div>
+
+    <aside class="req-side">
+      <section class="card" aria-labelledby="meas-h">
+        <h2 id="meas-h" class="req-h">Measured at</h2>
+        <div id="meas-mode" class="seg req-seg" role="group" aria-label="Measured from">
+          <button type="button" data-mode="group" aria-pressed="false">Averaged positions</button>
+          <button type="button" data-mode="single" aria-pressed="true">Single sweeps</button>
+        </div>
+        <div id="group-fields" class="req-stack" hidden>
+          <label class="fld"><span class="lbl">Group</span> <select id="group" class="sel"></select></label>
+          <p id="group-info" class="req-small"></p>
+        </div>
+        <div id="single-fields" class="req-stack">
+          <label class="fld"><span class="lbl"><span class="ch-dot l"></span> Left</span> <select id="meas-L" class="sel"></select></label>
+          <label class="fld"><span class="lbl"><span class="ch-dot r"></span> Right</span> <select id="meas-R" class="sel"></select></label>
+          <p class="req-small">Seat sweeps of the matching side; mostly-noise and archived takes are left out. <a href="measure.html?subject=seat">Take a new one</a></p>
+        </div>
+        <div class="fld req-stack">
+          <span class="lbl">Smoothing</span>
+          <div id="smooth-group" class="seg" role="group" aria-label="Smoothing">
+            <button type="button" data-smooth="3" aria-pressed="false">1/3</button>
+            <button type="button" data-smooth="6" aria-pressed="true">1/6</button>
+            <button type="button" data-smooth="12" aria-pressed="false">1/12</button>
+            <button type="button" data-smooth="24" aria-pressed="false">1/24</button>
+          </div>
+        </div>
+        <details class="req-more">
+          <summary>Window</summary>
+          <label class="fld"><span class="lbl">Window after the peak, ms</span> <input id="gate" class="inp" type="number" step="0.5" min="0.5" placeholder="auto"></label>
+          <p class="req-small">Auto: a speaker at 1 m stops before its first reflection; seat and near-field sweeps use the whole record. Levels are relative to the 300–600 Hz median, as the auto-fit reads them.</p>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="tgt-h">
+        <h2 id="tgt-h" class="req-h">Target</h2>
+        <label class="fld"><span class="lbl">Curve</span> <select id="t-curve" class="sel"><option value="default">Default room gain</option></select></label>
+        <input id="t-file" type="file" accept=".txt,.csv,.frd,text/plain" hidden>
+        <div class="req-trio req-gap">
+          <label class="fld"><span class="lbl">Room gain, dB</span> <input id="t-gain" class="inp" type="number" step="0.5" min="-12" max="12" value="4"></label>
+          <label class="fld"><span class="lbl">Below, Hz</span> <input id="t-knee" class="inp" type="number" step="5" min="20" max="300" value="60"></label>
+          <label class="fld"><span class="lbl">Tilt, dB/oct</span> <input id="t-tilt" class="inp" type="number" step="0.1" min="-3" max="3" value="0"></label>
+        </div>
+        <p id="t-note" class="req-small">Room gain tapers to zero by 300 Hz. A negative tilt lets the bass sit higher.</p>
+      </section>
+
+      <section class="card" aria-labelledby="fit-h">
+        <h2 id="fit-h" class="req-h">Auto-fit to the target</h2>
+        <div class="grid2">
+          <label class="fld"><span class="lbl">Bands per side</span> <input id="fit-bands" class="inp" type="number" step="1" min="0" max="16" value="4"></label>
+          <label class="fld"><span class="lbl">Deepest cut, dB</span> <input id="fit-cut" class="inp" type="number" step="0.5" min="1" max="24" value="8"></label>
+          <label class="fld"><span class="lbl">Most boost, dB</span> <input id="t-boost" class="inp" type="number" step="0.5" min="0" max="6" value="0"></label>
+          <label class="fld"><span class="lbl">Up to</span> <select id="t-top" class="sel">
+            <option value="300">300 Hz</option>
+            <option value="500">500 Hz</option>
+            <option value="1000">1 kHz</option>
+          </select></label>
+        </div>
+        <label class="fld req-stack"><span class="lbl">Then</span> <select id="fit-mode" class="sel">
+          <option value="replace">replace the side’s own bands</option>
+          <option value="add">add to the bands</option>
+        </select></label>
+        <button id="fit" class="btn req-wide" type="button">Propose cuts (20–300 Hz)</button>
+        <p id="fit-why" class="why" hidden></p>
+        <div id="proposal" class="review req-proposal" hidden>
+          <h3 id="proposal-h">Proposed cuts</h3>
+          <ul id="proposal-list"></ul>
+          <div class="review-actions">
+            <button id="accept" class="btn primary small" type="button">Use these cuts</button>
+            <button id="discard" class="btn quiet small" type="button">Discard</button>
+          </div>
+        </div>
+        <p class="req-small">Proposals show as dashed handles until you use or discard them. Bands for both channels stay put and are fitted around. Boosts (0 for cuts only) fill only dips a third of an octave wide or more, above where the speaker rolls off: a narrow dip is a cancellation that a boost cannot fill.</p>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<div class="req-bar" role="region" aria-label="Save or send">
+  <div class="req-bar-row">
+    <p id="dirty" class="req-change" aria-live="polite"></p>
+    <label class="req-name"><span class="lbl">Save as</span> <input id="set-name" class="inp" type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="set name"></label>
+    <button id="save" class="btn" type="button">Save set</button>
+    <button id="send" class="btn primary" type="button" data-writes="tone">Send to unit…</button>
+    <button id="export" class="btn quiet" type="button">Export</button>
+    <a class="btn" id="next" href="validate.html">Next: Validate →</a>
+  </div>
+  <p id="bar-why" class="why req-bar-why" hidden></p>
+</div>
+</body>
+</html>

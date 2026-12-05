@@ -1,0 +1,117 @@
+/* Play: the gateway as a network player. The artwork is the one large thing; everything else is quiet. */
+
+.play-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(19rem, 1fr); gap: 20px; align-items: start; }
+.play-main, .play-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.play .card { display: flex; flex-direction: column; gap: 14px; }
+.play .card p { margin: 0; }
+.play .lbl { line-height: 1.5; max-width: 62ch; }
+
+/* ---- now playing ---- */
+.play .now-card { display: grid; grid-template-columns: minmax(0, min(22rem, 45%)) minmax(0, 1fr); gap: 32px; align-items: center; padding: 28px; }
+.art {
+  position: relative; aspect-ratio: 1; width: 100%; border-radius: var(--r-lg); overflow: hidden;
+  background: var(--raised); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+.art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.art-none { position: absolute; inset: 0; display: grid; place-items: center; color: var(--line-strong); }
+.art-none svg { width: 56%; height: 56%; }
+.now-info { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.now-state { font-size: 13px; color: var(--text-3); min-height: 1.5em; }
+.now-state[data-state="playing"] { color: var(--accent); }
+.now-title { margin: 0; font-size: clamp(24px, 2.6vw, 36px); line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.now-artist { font-size: 19px; color: var(--text); overflow-wrap: anywhere; }
+.now-album { font-size: 15px; color: var(--text-2); overflow-wrap: anywhere; }
+.now-artist:empty, .now-album:empty, .now-format:empty { display: none; }
+.now-from { margin-top: 10px !important; font-size: 13px; color: var(--text-2); }
+.now-format { font-size: 12px; color: var(--text-3); }
+.now-format .bp { color: var(--ok); }
+
+.progress { margin-top: 18px; }
+.seek { padding: 10px 0; touch-action: none; user-select: none; border-radius: var(--r-sm); cursor: pointer; }
+.seek[aria-disabled="true"] { cursor: default; }
+.seek .groove { position: relative; height: 6px; border-radius: 3px; background: var(--control); }
+.seek .fill { position: absolute; inset: 0 auto 0 0; width: var(--pos, 0%); border-radius: inherit; background: var(--accent); }
+.seek .cap {
+  position: absolute; top: 50%; left: var(--pos, 0%); width: 16px; height: 16px; transform: translate(-50%, -50%);
+  border-radius: 50%; background: var(--text); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+.seek[aria-disabled="true"] .cap { display: none; }
+.seek[aria-disabled="true"] .fill { background: var(--line-muted); }
+.times { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-2); }
+
+.transport { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.transport:not(:has(.tp:not([hidden]))) { display: none; }
+.tp { width: 52px; min-height: 52px; padding: 0; border-radius: 50%; background: transparent; border-color: transparent; color: var(--text); }
+.tp:hover { background: var(--control); }
+.tp.main { width: 64px; min-height: 64px; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tp.main:hover { background: var(--accent-hover); color: var(--on-accent); }
+.tp[data-control="stop"] { margin-left: auto; color: var(--text-2); }
+
+@media (max-width: 44rem) {
+  .play .now-card { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .art { max-width: 26rem; margin: 0 auto; }
+}
+
+/* ---- Roon: the extension waits for the owner to enable it ---- */
+.roon-notice {
+  display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 14px; line-height: 1.5;
+  border: 1px solid var(--accent); border-radius: var(--r-lg); background: var(--accent-bg);
+}
+.roon-notice[hidden] { display: none; }
+.roon-notice svg { flex: none; margin-top: 2px; color: var(--accent); }
+.roon-notice b { font-weight: 600; white-space: nowrap; }
+
+/* ---- nothing playing ---- */
+.idle-card h1 { margin: 0; font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; }
+.idle-card p { color: var(--text-2); font-size: 16px; max-width: 58ch; }
+
+/* ---- front ends ---- */
+.frontends { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.fe { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 4px 14px; align-items: start; padding: 14px 0; border-top: 1px solid var(--line-soft); }
+.fe:first-child { border-top: 0; padding-top: 0; }
+.fe:last-child { padding-bottom: 0; }
+.fe-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 6px; background: var(--line-muted); }
+.fe[data-state="ready"] .fe-dot { background: var(--ok); }
+.fe[data-state="playing"] .fe-dot { background: var(--accent); }
+.fe[data-state="error"] .fe-dot { background: var(--danger); }
+.fe[data-state="starting"] .fe-dot { background: transparent; border: 2px solid var(--ok); }
+.fe-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.fe-name { font-weight: 600; }
+.fe-detail { font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
+.fe[data-state="error"] .fe-detail { color: var(--danger-text); }
+.fe-how { font-size: 13px; color: var(--text-2); line-height: 1.5; margin-top: 4px !important; }
+.fe-how b { color: var(--text); font-weight: 600; }
+.fe[data-state="off"] .fe-how, .fe[data-state="off"] .fe-name { opacity: 0.6; }
+
+/* ---- output ---- */
+.input-notice {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap;
+  padding: 10px 12px 10px 14px; border: 1px solid var(--accent); border-radius: var(--r-lg); background: var(--accent-bg);
+}
+.out-panel { display: flex; flex-direction: column; gap: 10px; }
+.out-state { font-size: 15px; }
+.out-state[data-bad="true"] { color: var(--danger-text); }
+
+/* ---- volume ---- */
+.vol-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.vol-readout { font-size: 34px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; white-space: nowrap; }
+body[data-muted="true"] .vol-readout { color: var(--line-muted); }
+.vol-steps { display: flex; gap: 8px; }
+.vol-steps .btn { width: 56px; font-size: 20px; }
+.mode { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line-soft); }
+.mode h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.mode .seg { display: flex; }
+
+.live-card .btn { align-self: flex-start; }
+
+/* One column below a laptop's width: the player, then output, volume and the live response, the ways to play last
+   while something plays (they lead when nothing does). */
+@media (max-width: 64rem) {
+  .play-grid { display: flex; flex-direction: column; align-items: stretch; }
+  .play-main, .play-side { display: contents; }
+  body[data-playing="true"] .fe-card { order: 5; }
+}
+@media (max-width: 40rem) {
+  .play .card, .play .now-card { padding: 18px; }
+  .mode .seg button { padding: 0 8px; }
+}

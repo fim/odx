@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0E1013">
+<title>Measurements · odx</title>
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ds.css">
+<link rel="stylesheet" href="library.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316191E'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23F5A524'/%3E%3C/svg%3E">
+<script type="module" src="shell.js"></script>
+<script type="module" src="library.js"></script>
+</head>
+<body data-online="false">
+<main class="page lib-page" id="main">
+  <h1 class="sr-only">Measurements</h1>
+  <div class="lib">
+    <section class="card lib-list" aria-labelledby="list-h">
+      <button id="list-toggle" class="list-toggle" type="button" aria-expanded="true" aria-controls="list-body">
+        <span id="list-h">Measurements</span> <span id="list-count" class="mono"></span>
+      </button>
+      <div id="list-body" class="list-body">
+        <label class="sr-only" for="search">Search measurements</label>
+        <input id="search" class="inp" type="search" placeholder="Search name, output or tag" autocomplete="off" spellcheck="false">
+        <div id="filters" class="fchips" role="group" aria-label="What was measured">
+          <button type="button" data-subject="" aria-pressed="true">All</button>
+          <button type="button" data-subject="seat" aria-pressed="false">Seat</button>
+          <button type="button" data-subject="speaker" aria-pressed="false">Speaker 1 m</button>
+          <button type="button" data-subject="driver" aria-pressed="false">Near-field</button>
+        </div>
+        <div class="list-opts">
+          <label class="check"><input id="hide-noisy" type="checkbox" checked> Hide noisy takes <span id="noisy-count" class="mono"></span></label>
+          <label class="check" id="archived-field" hidden><input id="show-archived" type="checkbox"> Show archived <span id="archived-count" class="mono"></span></label>
+        </div>
+        <div id="bulk" class="bulk" role="region" aria-label="Selected measurements" hidden>
+          <p><strong id="bulk-count"></strong> selected · <button id="bulk-clear" class="link-btn" type="button">Clear</button></p>
+          <div class="bulk-actions">
+            <button id="bulk-zip" class="btn small" type="button">Export as .zip</button>
+            <button id="bulk-each" class="btn small quiet" type="button">Download each</button>
+            <button id="bulk-archive" class="btn small quiet" type="button">Archive</button>
+            <button id="bulk-delete" class="btn small quiet danger-text" type="button">Delete</button>
+          </div>
+        </div>
+        <label class="check select-all"><input id="select-all" type="checkbox"> Select all shown</label>
+        <p id="pick-mode" class="pick-mode" hidden></p>
+        <div id="groups" class="groups"></div>
+        <p id="list-empty" class="list-empty" hidden></p>
+      </div>
+    </section>
+
+    <div class="lib-detail">
+      <section class="card an-card" aria-labelledby="an-title">
+        <div class="an-head">
+          <div class="an-titles">
+            <h2 id="an-title">Measurements</h2>
+            <form id="rename-form" class="rename" hidden>
+              <label class="sr-only" for="rename-input">New name</label>
+              <input id="rename-input" class="inp" type="text" maxlength="128" autocomplete="off" spellcheck="false">
+              <button class="btn small primary" type="submit">Save name</button>
+              <button id="rename-cancel" class="btn small quiet" type="button">Cancel</button>
+            </form>
+            <p id="rename-error" class="err" role="alert" hidden></p>
+            <p id="an-sub" class="sub"></p>
+            <p id="an-ctx" class="sub an-ctx" hidden></p>
+            <p id="an-archived" class="badge muted" hidden>Archived</p>
+          </div>
+          <div class="an-actions">
+            <a id="retake" class="btn small primary" href="measure.html" hidden>Retake</a>
+            <button id="swap-side" class="btn small quiet" type="button" hidden>Right side</button>
+            <button id="rename" class="btn small" type="button" disabled>Rename</button>
+            <a id="export" class="btn small" href="#" download hidden>Export for REW</a>
+            <span class="menu-wrap"><button id="more" class="btn small more" type="button" aria-label="More actions for this measurement" disabled>…</button></span>
+          </div>
+        </div>
+        <div id="an-notes"></div>
+
+        <div class="tabs-row">
+          <div class="seg an-tabs" role="tablist" aria-label="View">
+            <button id="tab-waterfall" role="tab" type="button" aria-selected="true" aria-pressed="true" aria-controls="screen">Waterfall</button>
+            <button id="tab-spectrogram" role="tab" type="button" aria-selected="false" aria-pressed="false" aria-controls="screen">Spectrogram</button>
+            <button id="tab-overlay" role="tab" type="button" aria-selected="false" aria-pressed="false" aria-controls="screen">Overlay</button>
+            <button id="tab-detail" role="tab" type="button" aria-selected="false" aria-pressed="false" aria-controls="screen">Phase &amp; step</button>
+            <button id="tab-distortion" role="tab" type="button" aria-selected="false" aria-pressed="false" aria-controls="screen" hidden>Distortion</button>
+          </div>
+        </div>
+        <div class="screen-frame">
+          <canvas id="screen" class="screen" role="img" aria-label="Measurement plot"></canvas>
+          <p id="screen-msg" class="screen-msg">Loading measurements…</p>
+        </div>
+        <p class="readout" aria-live="off"><output id="readout">Point at the plot for a reading.</output></p>
+
+        <div class="an-strip">
+          <div id="sub-detail" class="seg" role="group" aria-label="Detail plot" hidden>
+            <button type="button" data-detail="phase" aria-pressed="true">Phase</button>
+            <button type="button" data-detail="gd" aria-pressed="false">Group delay</button>
+            <button type="button" data-detail="step" aria-pressed="false">Step</button>
+          </div>
+          <div id="range-field" class="field">
+            <span class="lbl" id="range-label">Range</span>
+            <div id="range-group" class="seg" role="group" aria-labelledby="range-label">
+              <button type="button" data-range="room" aria-pressed="true">Room 15–500 Hz</button>
+              <button type="button" data-range="speaker" aria-pressed="false">Speaker 200 Hz–20 kHz</button>
+            </div>
+          </div>
+          <label id="gate-field" class="field" hidden><span class="lbl">Window</span> <input id="gate" class="inp num" type="number" step="0.5" min="0.5" max="330"> <span class="lbl">ms</span></label>
+          <label id="unwrap-field" class="field check" hidden><input id="unwrap" type="checkbox" checked> Unwrapped</label>
+          <label id="excess-field" class="field check" hidden><input id="excess" type="checkbox"> Excess phase</label>
+          <label id="corr-field" class="field" hidden><span class="lbl">With correction</span> <select id="corr" class="sel"><option value="">None</option></select></label>
+          <label class="field" id="eq-field"><span class="lbl">Preview with EQ</span> <select id="eq" class="sel"><option value="">Off</option></select></label>
+        </div>
+        <p id="eq-note" class="sub eq-note"></p>
+
+        <div id="detail-tools" class="detail-tools" hidden>
+          <ul id="detail-legend" class="plot-legend" aria-label="Traces"></ul>
+          <p id="detail-note" class="sub"></p>
+          <details id="how-read" class="how-read">
+            <summary>How to read this</summary>
+            <div id="how-read-body"></div>
+          </details>
+        </div>
+
+        <div id="overlay-tools" class="overlay-tools" hidden>
+          <div class="overlay-presets">
+            <button id="ov-lr" class="btn small quiet" type="button">Left and right</button>
+            <button id="ov-days" class="btn small quiet" type="button">Another day</button>
+            <button id="ov-drivers" class="btn small quiet" type="button">This side's drivers</button>
+            <button id="ov-clear" class="btn small quiet" type="button">Clear</button>
+            <label class="field"><span class="lbl">Levels</span> <select id="ov-norm" class="sel">
+              <option value="mid">matched at 300 Hz–3 kHz</option>
+              <option value="peak">peaks at 0 dB</option>
+              <option value="raw">as measured</option>
+            </select></label>
+          </div>
+          <ul id="ov-legend" class="ov-legend" aria-label="Overlaid measurements"></ul>
+          <p class="sub">Pick measurements in the list to add or remove them. Each keeps its own window: speakers at 1 m stop before the first reflection; near-field and seat sweeps use the whole record.</p>
+        </div>
+        <ul id="dist-legend" class="plot-legend" aria-label="Harmonics" hidden></ul>
+      </section>
+
+      <section class="card an-decay" aria-labelledby="decay-h">
+        <div class="card-head">
+          <h2 id="decay-h" class="card-h">Decay per band</h2>
+          <div class="decay-ctl">
+            <p id="decay-key" class="decay-key"></p>
+            <div class="seg" role="group" aria-label="Bands">
+              <button type="button" data-fraction="1" aria-pressed="true">Octaves</button>
+              <button type="button" data-fraction="3" aria-pressed="false">Thirds</button>
+            </div>
+          </div>
+        </div>
+        <table class="decay-table">
+          <thead><tr><th scope="col">Band</th><th scope="col">EDT</th><th scope="col">T20</th></tr></thead>
+          <tbody id="decay-rows"></tbody>
+        </table>
+        <details class="how-read">
+          <summary>How decay is measured</summary>
+          <p id="decay-limit"></p>
+          <p>EDT is the early decay time: how long the first 10 dB of the decay would take to fall by 60 dB. T20 does the same from −5 to −25 dB. Both are read from the backwards-integrated energy (Schroeder) with the noise taken out. A hatched bar is not reliable for that band; tap its row for why.</p>
+        </details>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

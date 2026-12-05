@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0E1013">
+<title>Speaker correction · odx</title>
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ds.css">
+<link rel="stylesheet" href="correction.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316191E'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23F5A524'/%3E%3C/svg%3E">
+<script type="module" src="shell.js"></script>
+<script type="module" src="correction.js"></script>
+</head>
+<body data-online="false">
+<main class="page" id="main">
+  <div class="page-head">
+    <div>
+      <h1>Speaker correction</h1>
+      <p id="page-sub">Flattens each speaker above the frequency its 1 m measurement can resolve, and fixes phase. Room bass is left to Room EQ.</p>
+    </div>
+    <div class="next-row">
+      <a class="btn" id="back" href="measure.html?subject=speaker">← Measure</a>
+      <a class="btn" id="next" href="measure.html?job=room">Next: Room →</a>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <section class="card" aria-labelledby="from-h">
+        <h2 id="from-h" class="eyebrow">Design from</h2>
+        <div id="corr-mode" class="seg mode-seg" role="group" aria-label="What to correct">
+          <button type="button" data-mode="speaker" aria-pressed="true">The speaker, at 1 m</button>
+          <button type="button" data-mode="room" aria-pressed="false">In the room, at the seat</button>
+        </div>
+        <form id="corr-form" class="corr-stack" novalidate>
+          <label class="fld"><span class="lbl"><i class="ch-dot l" aria-hidden="true"></i> <span id="left-label">Left speaker</span></span>
+            <select id="corr-left" class="sel"></select></label>
+          <label class="fld room-only"><span class="lbl">More positions, left <span class="opt">optional</span></span>
+            <select id="room-more-left" class="sel multi" multiple size="3" aria-describedby="more-hint"></select></label>
+          <label class="fld" id="right-field"><span class="lbl"><i class="ch-dot r" aria-hidden="true"></i> <span id="right-label">Right speaker</span></span>
+            <select id="corr-right" class="sel"></select></label>
+          <label class="fld room-only"><span class="lbl">More positions, right <span class="opt">optional</span></span>
+            <select id="room-more-right" class="sel multi" multiple size="3" aria-describedby="more-hint"></select></label>
+          <p id="more-hint" class="hint small room-only">Sweeps around the seat, 30–40 cm apart, averaged in level with the main one. The phase correction uses only what they agree on.</p>
+          <label class="check speaker-only"><input id="corr-both" type="checkbox"> One design for both sides
+            <span class="tile-sub">The chosen speaker's filter on both outputs, e.g. when one side sits in a corner and its own correction would chase the room.</span></label>
+          <p class="hint small"><span id="corr-pick-hint">Only 1 m speaker sweeps taken to design from are listed.</span> <a id="take-new" href="measure.html?subject=speaker">Take a new one</a></p>
+          <label class="check"><input id="corr-all" type="checkbox"> Show all measurements</label>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="filter-h">
+        <h2 id="filter-h" class="eyebrow">Filter</h2>
+        <div class="corr-stack" id="filter-fields">
+          <div id="room-fields" class="corr-stack room-only">
+            <div class="grid2">
+              <label class="fld"><span class="lbl">From</span><span class="unit-inp"><input id="room-low" class="inp mono" type="number" step="1" min="10" max="1000" value="20"><span>Hz</span></span></label>
+              <label class="fld"><span class="lbl">Up to</span><span class="unit-inp"><input id="room-high" class="inp mono" type="number" step="10" min="40" max="21600" value="500"><span>Hz</span></span></label>
+            </div>
+            <label class="fld"><span class="lbl">Target</span><select id="room-target" class="sel"></select></label>
+            <p class="hint small">Each frequency is read through a window of 15 cycles in the bass down to 5 in the treble: the room’s modes count, its later reflections do not. Above the band the speaker correction has already done the work.</p>
+            <label class="check"><input id="room-phase" type="checkbox"> Excess-phase correction
+              <span class="tile-sub">Also lines up in time what the magnitude correction cannot (a crossover’s phase turn below the speaker correction’s band), only as far as the filter can ring ahead of itself without audible pre-ringing. Best with several positions.</span></label>
+          </div>
+          <div class="fld speaker-only">
+            <label class="lbl" for="corr-gate">Window</label>
+            <div class="gate-row">
+              <span class="unit-inp"><input id="corr-gate" class="inp mono" type="number" step="0.05" min="0.5" max="50" placeholder="auto" inputmode="decimal"><span>ms</span></span>
+              <output id="gate-readout" class="gate-readout" for="corr-gate corr-left"></output>
+            </div>
+          </div>
+          <div class="grid3" id="limits">
+            <label class="fld"><span class="lbl">Max boost</span><span class="unit-inp"><input id="corr-boost" class="inp mono" type="number" step="0.5" min="0" max="12" value="3"><span>dB</span></span></label>
+            <label class="fld"><span class="lbl">Max cut</span><span class="unit-inp"><input id="corr-cut" class="inp mono" type="number" step="1" min="0" max="40" value="20"><span>dB</span></span></label>
+            <label class="fld speaker-only"><span class="lbl">Up to</span><span class="unit-inp"><input id="corr-max" class="inp mono" type="number" step="0.5" min="1" max="24" value="20"><span>kHz</span></span></label>
+          </div>
+          <div class="fld speaker-only" id="smooth-field">
+            <span class="lbl" id="smooth-label">Smoothing</span>
+            <div id="corr-smooth" class="seg" role="radiogroup" aria-labelledby="smooth-label">
+              <button type="button" role="radio" data-oct="48" aria-checked="false">1/48</button>
+              <button type="button" role="radio" data-oct="24" aria-checked="false">1/24</button>
+              <button type="button" role="radio" data-oct="12" aria-checked="true" title="As DEQX's cloud">1/12</button>
+              <button type="button" role="radio" data-oct="6" aria-checked="false">1/6</button>
+              <button type="button" role="radio" data-oct="3" aria-checked="false">1/3</button>
+            </div>
+          </div>
+          <label class="check speaker-only" id="phase-field"><input id="corr-phase" type="checkbox" checked> Phase correction
+            <span class="tile-sub">Undoes the speaker's phase over the corrected band too, lining the drivers up in time, as DEQX's cloud does. Off corrects the magnitude only.</span></label>
+          <label class="fld"><span class="lbl">Outputs, left and right</span>
+            <input id="corr-outputs" class="inp mono" type="text" value="2,3" inputmode="numeric" aria-describedby="outputs-hint"></label>
+          <p id="outputs-hint" class="hint small">The outputs the filters go on; the others stay silent and the tweeters are never used.</p>
+          <div>
+            <button id="corr-preview" type="button" class="btn primary">Preview</button>
+            <p id="corr-preview-why" class="why" hidden></p>
+          </div>
+        </div>
+        <details id="fir" class="fir">
+          <summary>Install a filter from a WAV instead</summary>
+          <form id="imp-fir" class="corr-stack" novalidate>
+            <label class="fld"><span class="lbl">File</span><input id="imp-fir-file" type="file" accept=".wav,audio/wav,audio/x-wav"></label>
+            <label class="fld"><span class="lbl">Profile name</span><input id="imp-fir-name" class="inp" type="text" autocomplete="off" spellcheck="false" placeholder="rephase v3"></label>
+            <label class="fld"><span class="lbl">Outputs, left and right</span><input id="imp-fir-outputs" class="inp mono" type="text" value="2,3" inputmode="numeric"></label>
+            <button id="imp-fir-go" type="submit" class="btn" data-writes="profile">Install from file</button>
+            <p class="hint small">A filter from rePhase, REW, Acourate or Audiolense: mono goes to both outputs, stereo to left and right. Any rate; at most 4096 taps once converted to 48 kHz. A filter for a tweeter output (6 or 7) is installed only if it is high-passed: at least 20 dB down below 500 Hz and 30 dB below 200 Hz. Its bypass keeps that high-pass.</p>
+            <p id="fir-status" class="status-line" aria-live="polite"></p>
+          </form>
+        </details>
+      </section>
+    </div>
+
+    <div>
+      <section class="card" aria-labelledby="prev-h">
+        <div class="card-head">
+          <h2 id="prev-h" class="eyebrow">Preview</h2>
+          <div class="seg-pair">
+            <div id="view-seg" class="seg" role="group" aria-label="View">
+              <button type="button" data-view="mag" aria-pressed="true">Response</button>
+              <button type="button" class="speaker-only" data-view="phase" aria-pressed="false">Phase</button>
+              <button type="button" class="speaker-only" data-view="step" aria-pressed="false">Step</button>
+            </div>
+            <div id="side-seg" class="seg" role="group" aria-label="Side">
+              <button type="button" data-side="L" aria-pressed="true">Left</button>
+              <button type="button" data-side="R" aria-pressed="false">Right</button>
+            </div>
+          </div>
+        </div>
+        <div class="plot corr-plot">
+          <svg id="plot" role="img" aria-label="Speaker response, measured and with the filter"></svg>
+          <canvas id="detail" hidden></canvas>
+          <p id="plot-empty" class="plot-empty" hidden></p>
+        </div>
+        <ul id="legend" class="plot-legend" aria-label="Shown curves"></ul>
+        <ul id="room-info" class="room-info room-only" aria-live="polite"></ul>
+        <div class="compare-row speaker-only">
+          <label class="fld"><span class="lbl">Compare with an installed profile</span>
+            <select id="corr-compare" class="sel"></select></label>
+          <p id="compare-note" class="hint small"></p>
+        </div>
+        <p id="corr-status" class="status-line" aria-live="polite"></p>
+      </section>
+
+      <section class="card" id="aud" aria-labelledby="aud-h">
+        <div class="card-head">
+          <h2 id="aud-h" class="eyebrow">Listen before installing</h2>
+          <span id="aud-badge" class="badge warn" hidden>Listening</span>
+        </div>
+        <p class="hint small" id="aud-hint">Hear the new filter on the music the gateway is playing, A/B against the installed profile. Meanwhile the unit plays its bypass and the gateway does the filtering; nothing is installed, and the bypass is turned off again when you stop.</p>
+        <div id="aud-idle" class="aud-idle">
+          <button id="aud-start" type="button" class="btn primary" data-writes="profile">Listen to it</button>
+          <p id="aud-start-why" class="why" hidden></p>
+        </div>
+        <div id="aud-live" class="aud-live" hidden>
+          <div class="aud-bank" role="group" aria-label="Play">
+            <button class="aud-key" type="button" data-writes="profile" data-play="installed" aria-pressed="true"><kbd>A</kbd><span class="aud-label">A</span><span class="aud-name">Installed · <b id="aud-profile">–</b></span></button>
+            <button class="aud-key" type="button" data-writes="profile" data-play="candidate" aria-pressed="false"><kbd>B</kbd><span class="aud-label">B</span><span class="aud-name">New filter</span></button>
+          </div>
+          <p class="lbl small">Switch with <kbd>A</kbd> <kbd>B</kbd>; <kbd>Space</kbd> swaps. The switch is a short crossfade in the gateway: the unit is not touched.</p>
+          <p id="aud-level" class="hint small"></p>
+          <div><button id="aud-stop" type="button" class="btn" data-writes="profile">Stop listening</button></div>
+        </div>
+        <p id="aud-status" class="status-line" aria-live="polite"></p>
+      </section>
+
+      <section class="card" aria-labelledby="inst-h">
+        <h2 id="inst-h" class="eyebrow">Install</h2>
+        <div class="install-row">
+          <label class="fld grow"><span class="lbl">New profile name</span>
+            <input id="corr-name" class="inp" type="text" autocomplete="off" spellcheck="false"></label>
+          <button id="corr-review" type="button" class="btn" data-writes="profile">Review changes</button>
+        </div>
+        <p id="corr-review-why" class="why" hidden></p>
+        <div id="corr-confirm" class="review" hidden aria-labelledby="confirm-h">
+          <h3 id="confirm-h">Installing will</h3>
+          <ul id="confirm-list"></ul>
+          <div class="review-actions">
+            <button id="corr-install-switch" type="button" class="btn primary" data-writes="profile">Install and switch to it</button>
+            <button id="corr-install-only" type="button" class="btn" data-writes="profile">Install only</button>
+            <button id="corr-cancel" type="button" class="btn quiet">Cancel</button>
+          </div>
+        </div>
+        <p id="install-status" class="status-line" aria-live="polite"></p>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

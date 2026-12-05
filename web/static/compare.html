@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0E1013">
+<title>Compare · odx</title>
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="ds.css">
+<link rel="stylesheet" href="compare.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316191E'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23F5A524'/%3E%3C/svg%3E">
+<script type="module" src="compare.js"></script>
+<script type="module" src="shell.js"></script>
+</head>
+<body data-online="false">
+<header class="bar">
+  <p id="conn" class="conn"><span class="lamp" aria-hidden="true"></span><span id="conn-text">Connecting</span></p>
+</header>
+
+<main class="page cmp">
+  <div class="page-head">
+    <div>
+      <h1>Compare</h1>
+      <p>Every option is turned down to match the quietest one at your seat, so none wins by being louder.</p>
+      <p class="cmp-live"><a id="live-link" href="live.html">Measure it live with music</a>: each option you switch to gets its own response, named only by its label until the reveal.</p>
+    </div>
+    <p id="unit-now" class="cmp-unit-now lbl" aria-live="polite"></p>
+  </div>
+
+  <!-- Setup: how, which options with their level match, then start. -->
+  <div id="setup" class="cmp-split" hidden>
+    <div class="cmp-main">
+      <section class="card cmp-stack" aria-labelledby="mode-h">
+        <h2 id="mode-h" class="eyebrow">How you listen</h2>
+        <div class="cmp-modes" role="radiogroup" aria-labelledby="mode-h">
+          <button class="tile" type="button" role="radio" data-mode="ab" aria-checked="true"><span class="tile-name">Labelled</span><span class="tile-sub">You know which is which. Quick tone checks.</span></button>
+          <button class="tile" type="button" role="radio" data-mode="blind" aria-checked="false"><span class="tile-name">Blind</span><span class="tile-sub">Numbers are shuffled; rate what you hear and see which was which at the end.</span></button>
+          <button class="tile" type="button" role="radio" data-mode="abx" aria-checked="false"><span class="tile-name">ABX</span><span class="tile-sub">Two options. Say which one X is, trial after trial, to show you hear a difference.</span></button>
+        </div>
+        <label id="trials-field" class="cmp-trials" hidden><span class="lbl">Trials</span> <input id="trials" class="inp" type="number" min="5" max="50" step="1" value="10"></label>
+      </section>
+
+      <section class="card cmp-stack" aria-labelledby="opt-h">
+        <div class="card-head">
+          <h2 id="opt-h" class="eyebrow">Options</h2>
+          <p class="lbl cmp-seat-line">Levels from <strong id="seat-source">–</strong> · <button id="seat-change" class="link-btn" type="button" aria-expanded="false" aria-controls="seat-pick">Change</button></p>
+        </div>
+        <div id="seat-pick" class="cmp-seat" hidden>
+          <p class="lbl">The loudness at your seat is predicted from these whole-side sweeps taken at the listening position.</p>
+          <label class="fld"><span class="lbl"><span class="ch-dot l"></span> Left seat sweep</span><select id="seat-left" class="sel"></select></label>
+          <label class="fld"><span class="lbl"><span class="ch-dot r"></span> Right seat sweep</span><select id="seat-right" class="sel"></select></label>
+        </div>
+        <ol id="rows" class="cmp-rows" aria-label="Options"></ol>
+        <div class="cmp-row-actions">
+          <button id="add-row" class="btn" type="button">Add option</button>
+          <button id="add-now" class="btn" type="button">Add what's playing now</button>
+        </div>
+      </section>
+
+      <!-- What each option will sound like, from the same prediction as the level match. -->
+      <section id="expect" class="card" aria-label="What to expect" hidden></section>
+    </div>
+
+    <aside class="card cmp-side cmp-stack" aria-labelledby="start-h">
+      <h2 id="start-h" class="eyebrow">Session</h2>
+      <p id="mode-hint" class="lbl"></p>
+      <p class="lbl">Switch with <kbd>A</kbd> <kbd>B</kbd> (blind: <kbd>1</kbd> <kbd>2</kbd>, ABX: <kbd>X</kbd> too); <kbd>Space</kbd> goes back to the one before.</p>
+      <button id="start" class="btn primary cmp-start" type="button" data-writes="measure">Start comparison</button>
+      <div id="history" class="cmp-history" hidden>
+        <h3>Earlier results</h3>
+        <table>
+          <thead><tr><th scope="col">When</th><th scope="col">Options</th><th scope="col" class="num">Result</th></tr></thead>
+          <tbody id="history-list"></tbody>
+        </table>
+        <p class="lbl">Each comparison is kept with your preference and ratings and, for ABX, how likely guessing would do as well.</p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- A comparison running. -->
+  <div id="session" class="cmp-split" hidden>
+    <section class="card cmp-main cmp-stack" aria-labelledby="session-h">
+      <div class="card-head">
+        <div>
+          <h2 id="session-h" class="cmp-title">Comparison</h2>
+          <p id="now" class="lbl" aria-live="polite">Tap a key to play it</p>
+        </div>
+        <div class="cmp-base" role="group" aria-label="Your listening volume">
+          <button id="base-down" class="btn" type="button" data-writes="level" aria-label="Volume down 1 dB">−</button>
+          <output id="base" class="mono cmp-base-readout" aria-live="polite"><span class="num">–</span> <span class="unit">dB</span></output>
+          <button id="base-up" class="btn" type="button" data-writes="level" aria-label="Volume up 1 dB">+</button>
+        </div>
+      </div>
+      <div id="abx" class="well cmp-abx" hidden>
+        <p id="trial" class="cmp-trial"></p>
+        <ol id="pips" class="pips" aria-hidden="true"></ol>
+      </div>
+      <div id="bank" class="cmp-bank"></div>
+      <div id="answer" class="cmp-answer" hidden>
+        <button class="btn" type="button" data-answer="A">X is A</button>
+        <button class="btn" type="button" data-answer="B">X is B</button>
+      </div>
+      <div id="prefer" class="cmp-prefer" hidden>
+        <p class="lbl" id="prefer-h">Which do you prefer? Your answer is kept with the comparison; tap it again to take it back.</p>
+        <div class="seg" role="group" aria-labelledby="prefer-h"></div>
+      </div>
+      <p class="lbl">Switch with the keys shown on each pad; <kbd>Space</kbd> goes back to the one before.</p>
+      <div class="cmp-actions">
+        <button id="end" class="btn" type="button">End and reveal</button>
+        <button id="abandon" class="btn quiet" type="button">Abandon</button>
+      </div>
+      <div id="session-expect" class="cmp-expect-inset" hidden></div>
+    </section>
+    <aside class="card cmp-side cmp-stack" aria-labelledby="runlog-h">
+      <h2 id="runlog-h" class="eyebrow">This session</h2>
+      <ol id="runlog" class="cmp-runlog" aria-live="polite"></ol>
+      <p id="runlog-empty" class="lbl">What you play, rate and answer is listed here as you go.</p>
+    </aside>
+  </div>
+
+  <!-- Results. -->
+  <section id="results" class="card cmp-results cmp-stack" aria-labelledby="results-h" hidden>
+    <h2 id="results-h" class="cmp-title">Results</h2>
+    <p id="verdict" class="cmp-verdict"></p>
+    <div id="results-prefer" class="cmp-prefer" hidden>
+      <p class="lbl" id="results-prefer-h">Which did you prefer?</p>
+      <div class="seg" role="group" aria-labelledby="results-prefer-h"></div>
+    </div>
+    <ol id="reveal" class="cmp-reveal"></ol>
+    <ol id="log" class="cmp-log"></ol>
+    <div id="results-expect" class="cmp-expect-inset" hidden></div>
+    <div id="results-notes"></div>
+    <p class="cmp-review"><a id="review" href="sessions.html">Review measurements</a> taken during this comparison: each records which option was playing.</p>
+    <button id="again" class="btn primary cmp-start" type="button">New comparison</button>
+  </section>
+
+  <!-- A comparison the gateway no longer has (it restarted without it). -->
+  <section id="lost" class="card cmp-results cmp-stack" aria-labelledby="lost-h" hidden>
+    <h2 id="lost-h" class="cmp-title">Comparison lost</h2>
+    <p id="lost-msg" class="cmp-verdict"></p>
+    <ul id="lost-results" class="cmp-reveal"></ul>
+    <ol id="lost-log" class="cmp-runlog"></ol>
+    <p id="lost-hint" class="lbl"></p>
+    <div class="cmp-actions">
+      <button id="restart" class="btn primary" type="button" data-writes="measure">Start again with the same options</button>
+      <button id="lost-new" class="btn" type="button">New comparison</button>
+    </div>
+  </section>
+</main>
+
+<div id="notice" class="notice" role="alert" hidden></div>
+</body>
+</html>

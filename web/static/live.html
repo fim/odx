@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0E1013">
+<title>Live response · odx</title>
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ds.css">
+<link rel="stylesheet" href="live.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2316191E'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23F5A524'/%3E%3C/svg%3E">
+<script type="module" src="shell.js"></script>
+<script type="module" src="live.js"></script>
+</head>
+<body data-online="false">
+<main class="page" id="main">
+  <div class="page-head">
+    <div>
+      <h1>Live response</h1>
+      <p id="lv-status" class="lv-status" aria-live="polite">Pick a track and start: the room is measured while it plays.</p>
+      <div id="mic-away" class="lv-away" hidden>
+        <p id="mic-away-text"></p>
+        <button id="mic-resume" type="button" class="btn primary">Resume microphone</button>
+      </div>
+    </div>
+    <button id="lv-stop" type="button" class="btn danger" data-writes="measure" hidden>Stop and store</button>
+  </div>
+
+  <div class="lv-layout">
+    <div class="lv-main">
+    <section class="card lv-graph" aria-labelledby="graph-h">
+      <h2 id="graph-h" class="sr-only">Response</h2>
+      <div class="lv-tools">
+        <div class="seg" role="radiogroup" aria-label="Show">
+          <button type="button" id="view-mag" role="radio" aria-checked="true" data-view="mag">Level</button>
+          <button type="button" id="view-phase" role="radio" aria-checked="false" data-view="phase">Phase</button>
+        </div>
+        <div id="side-seg" class="seg" role="radiogroup" aria-label="Speaker" hidden>
+          <button type="button" role="radio" aria-checked="true" data-side="sum">Both</button>
+          <button type="button" role="radio" aria-checked="false" data-side="L">Left</button>
+          <button type="button" role="radio" aria-checked="false" data-side="R">Right</button>
+        </div>
+        <label class="check"><input id="align" type="checkbox" checked> <span>Line up levels at 300–600 Hz</span></label>
+        <output id="lv-readout" class="lv-readout mono" aria-live="off"></output>
+      </div>
+      <div class="lv-plot">
+        <svg id="plot" viewBox="0 0 960 380" role="img" aria-label="Transfer function, level against frequency"></svg>
+        <p id="plot-empty" class="plot-empty">The response appears here a few seconds after the music starts.</p>
+      </div>
+      <svg id="timeline" class="lv-timeline" viewBox="0 0 960 34" role="img" aria-label="What played when"></svg>
+      <p class="note lv-key"><span><span class="key-solid" aria-hidden="true"></span>Trusted reading</span>
+        <span><span class="key-faint" aria-hidden="true"></span>Low coherence: room noise, reverberation or a quiet passage
+        outweighs the music there, so the reading says little</span></p>
+    </section>
+
+    <section id="verdict" class="card lv-verdict" aria-labelledby="verdict-h" hidden>
+      <div class="lv-verdict-head">
+        <h2 id="verdict-h" class="card-title">Verdict</h2>
+        <label id="verdict-state-row" class="lv-for"><span>For</span><select id="verdict-state" class="sel"></select></label>
+      </div>
+      <div class="lv-verdict-cols">
+        <article id="v-quality" class="lv-q" aria-labelledby="vq-h">
+          <h3 id="vq-h">Measurement <span id="vq-grade" class="badge"></span></h3>
+          <p id="vq-summary" class="lv-answer"></p>
+          <dl class="lv-facts">
+            <div><dt>Music</dt><dd id="vq-music"></dd></div>
+            <div><dt>Readable</dt><dd id="vq-range"></dd></div>
+            <div><dt>Lock</dt><dd id="vq-lock"></dd></div>
+          </dl>
+          <p id="vq-notes" class="note"></p>
+        </article>
+        <article id="v-target" class="lv-q" aria-labelledby="vt-h">
+          <h3 id="vt-h">Against the target <span id="vt-grade" class="badge"></span></h3>
+          <p id="vt-summary" class="lv-answer"></p>
+          <dl class="lv-facts">
+            <div><dt>Target</dt><dd id="vt-target"></dd></div>
+            <div id="vt-worst-row"><dt>Worst</dt><dd id="vt-worst"></dd></div>
+          </dl>
+          <p class="note"><a id="vt-sweep" href="validate.html">Validate with a sweep</a></p>
+        </article>
+        <article id="v-effect" class="lv-q" aria-labelledby="ve-h">
+          <h3 id="ve-h">What the EQ does</h3>
+          <p id="ve-empty" class="lv-answer muted">Switch the EQ off and on while the music plays, at least <span id="ve-min">10</span> s each, to see what it does.</p>
+          <div id="ve-list"></div>
+          <button id="ve-eq" type="button" class="btn" data-writes="tone" hidden>Switch the EQ off</button>
+        </article>
+      </div>
+    </section>
+    </div>
+
+    <div class="lv-side">
+      <section id="start-card" class="card" aria-labelledby="start-h">
+        <h2 id="start-h" class="card-title">Play a track</h2>
+        <p id="stream-note" class="note" hidden>The music a network player is playing to the gateway now is the reference: nothing is played, switched or set by the measurement. Left and right are told apart where the channels differ.</p>
+        <nav id="crumbs" class="lv-crumbs" aria-label="Folder" data-file-only></nav>
+        <ul id="music" class="lv-music" aria-label="Music folder" data-file-only></ul>
+        <p id="music-note" class="note" hidden></p>
+        <div class="fld" data-file-only><span class="lbl" id="speakers-l">Speakers</span>
+          <div class="seg" role="radiogroup" aria-labelledby="speakers-l">
+            <button type="button" role="radio" aria-checked="true" data-play="both">Both</button>
+            <button type="button" role="radio" aria-checked="false" data-play="L">Left only</button>
+            <button type="button" role="radio" aria-checked="false" data-play="R">Right only</button>
+          </div>
+        </div>
+        <p id="speakers-note" class="note" data-file-only>Both: stereo as recorded; left and right are told apart where the channels differ. Bass is often the same in both, and is then shown faint per side; "Both" above the graph still reads it.</p>
+        <label class="fld"><span class="lbl">Microphone</span><select id="mic" class="sel"><option value="">Looking…</option></select></label>
+        <p id="mic-where" class="note">Looking for microphones…</p>
+        <div class="grid2">
+          <label class="fld" data-file-only><span class="lbl">Volume</span><span class="with-unit"><input id="volume" class="inp" type="number" step="0.5" placeholder="as it is"><span>dB</span></span></label>
+          <label class="fld"><span class="lbl">Calibration</span><select id="cal" class="sel"><option value="">None</option></select></label>
+        </div>
+        <label id="compare-row" class="check" hidden><input id="for-compare" type="checkbox" checked> <span id="compare-text">For the comparison in progress</span></label>
+        <button id="lv-start" type="button" class="btn primary" data-writes="measure stream">Play and measure</button>
+        <p id="start-why" class="why" hidden></p>
+      </section>
+
+      <section class="card" aria-labelledby="states-h">
+        <h2 id="states-h" class="card-title">What played</h2>
+        <p id="states-empty" class="note">Every change of profile, bypass or EQ (or the option a comparison plays) starts its own average here. Switch while the music plays, then lay them over each other.</p>
+        <ul id="states" class="lv-states"></ul>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>
