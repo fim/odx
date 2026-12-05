@@ -1,0 +1,6 @@
+ 0 [PCH            ]: HDA-Intel - HDA Intel PCH
+                      HDA Intel PCH at 0xa1320000 irq 142
+ 1 [U18dB          ]: USB-Audio - Umik-1  Gain: 18dB
+                      miniDSP Umik-1  Gain: 18dB at usb-0000:00:14.0-3, full speed
+ 2 [DAC            ]: USB-Audio - USB Audio DAC
+                      Example USB Audio DAC at usb-0000:00:14.0-4, high speed

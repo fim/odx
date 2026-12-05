@@ -34,6 +34,9 @@ func TestOnePositionGroupEqualsTheSweep(t *testing.T) {
 
 // A groups file that cannot be written is the gateway's own storage failing: 500, not a unit error (502).
 func TestGroupSaveFailureIs500(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("root writes to a directory whatever its mode (a container's tests run as root)")
+	}
 	root := t.TempDir()
 	dir := filepath.Join(root, "m")
 	storePositions(t, dir, []float64{1}, nil)

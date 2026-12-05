@@ -386,7 +386,9 @@ func lifeline(pgid int, grace time.Duration) (release func(), err error) {
 	if err != nil {
 		return nil, err
 	}
-	const script = `/bin/cat >/dev/null; kill -TERM -- "-$1" 2>/dev/null; /bin/sleep "$2"; kill -KILL -- "-$1" 2>/dev/null`
+	// "kill -s TERM --", not "kill -TERM --": dash, which is /bin/sh on Debian and its kin, takes the second form's
+	// "--" for the process to signal and stops nothing (seen 2026-12-05 in a Debian container).
+	const script = `/bin/cat >/dev/null; kill -s TERM -- "-$1" 2>/dev/null; /bin/sleep "$2"; kill -s KILL -- "-$1" 2>/dev/null`
 	cmd := exec.Command("/bin/sh", "-c", script, "odx-spotify-lifeline",
 		strconv.Itoa(pgid), strconv.FormatFloat(grace.Seconds(), 'f', 3, 64))
 	cmd.Stdin = r

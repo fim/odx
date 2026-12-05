@@ -614,4 +614,8 @@ odx, are not linked into it and are not distributed with it. Their licences appl
       Licence:  GPL-3.0
       Upstream: https://github.com/devgianlu/go-librespot
 
+  aplay, of alsa-utils (the network player's wired output, on Linux)
+      Licence:  GPL-2.0-or-later
+      Upstream: https://www.alsa-project.org
+
 odx also speaks to Roon as an extension over Roon's published extension interface; no Roon code is included.

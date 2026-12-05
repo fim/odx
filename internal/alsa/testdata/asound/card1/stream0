@@ -1,0 +1,12 @@
+miniDSP Umik-1  Gain: 18dB at usb-0000:00:14.0-3, full speed : USB Audio
+
+Capture:
+  Status: Stop
+  Interface 1
+    Altset 1
+    Format: S24_3LE
+    Channels: 2
+    Endpoint: 0x81 (1 IN) (ASYNC)
+    Rates: 48000
+    Bits: 24
+    Channel map: FL FR

@@ -1,0 +1,5 @@
+00-00: ALC3246 Analog : ALC3246 Analog : playback 1 : capture 1
+00-02: ALC3246 Alt Analog : ALC3246 Alt Analog : capture 1
+00-03: HDMI 0 : HDMI 0 : playback 1
+01-00: USB Audio : USB Audio : capture 1
+02-00: USB Audio : USB Audio : playback 1

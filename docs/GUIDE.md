@@ -55,7 +55,7 @@ odx profile use NAME --bypass
 
 A volume above the ceiling (`--max-volume`, default −30 dB) is refused and nothing is sent.
 
-**EQ.** The unit keeps a parametric EQ per profile. odx can save the bands as named sets on the Mac and put them
+**EQ.** The unit keeps a parametric EQ per profile. odx can save the bands as named sets on its own computer and put them
 back:
 
 ```
@@ -73,7 +73,7 @@ odx peq import filters.txt   # a REW "Export filter settings as text" file
 
 ## Measuring
 
-There are three ways to measure, depending on where the microphone is. All of them store the result on the Mac,
+There are three ways to measure, depending on where the microphone is. All of them store the result on the gateway's computer,
 where the Library, the correction and the room EQ can use it.
 
 For any of them: keep the room quiet, and start low. Aim for sweep peaks of about 75 to 85 dB SPL at the
@@ -105,33 +105,37 @@ Outputs 6 and 7 are never swept. Always leave setup mode when you are done.
 
 DEQX's own setup app still works alongside odx. It needs setup mode on too.
 
-### A USB microphone on the gateway's Mac
+### A USB microphone on the gateway's computer
 
 Needs `measure`, `stream` and `level`. Needs ffmpeg.
 
-The microphone is plugged into the Mac that runs the gateway. The gateway switches the unit to its streamer, plays
+The microphone is plugged into the computer that runs the gateway. The gateway switches the unit to its streamer, plays
 the sweep through it (so the active profile and EQ are in the measurement), records the microphone itself, and
 puts the input and volume back. There are no buttons to time.
 
 ```
-odx capture devices              # the Mac's audio inputs, and the one odx will use
+odx capture devices              # the computer's audio inputs, and the one odx will use
 odx capture test                 # record a moment and report its level
 odx measure auto both --level -30
 ```
 
 odx picks the input whose name contains `umik`. For another microphone, start the gateway with
-`--capture-device PART-OF-ITS-NAME`. If `odx capture test` reports digital silence, macOS has not let the gateway
-use the microphone; see [Troubleshooting](#troubleshooting).
+`--capture-device PART-OF-ITS-NAME`. If `odx capture test` reports digital silence, the system is not letting the
+gateway hear the microphone; see [Troubleshooting](#troubleshooting).
 
-In **Tune**, choose "An external mic". A microphone on the gateway's Mac is listed there by name.
+On Linux the inputs are the sound cards that can record, as ALSA knows them, and the gateway opens the microphone's
+ALSA device directly. This path is built and unit-tested but has not recorded from a real microphone on Linux yet
+(README, "Linux").
+
+In **Tune**, choose "An external mic". A microphone on the gateway's computer is listed there by name.
 
 ### A microphone on the device in your hand (browser)
 
 A laptop or phone at the listening seat can record with its own microphone or a USB microphone plugged into it.
 
-Browsers allow microphone input only on a secure page. Open the UI at `https://<mac>:7342` (the gateway's HTTPS
+Browsers allow microphone input only on a secure page. Open the UI at `https://<gateway>:7342` (the gateway's HTTPS
 port) and accept the certificate warning, or trust odx's certificate authority, which the gateway offers at
-`/odx-ca.pem`. On the Mac itself, `http://localhost:7341` also works.
+`/odx-ca.pem`. On the gateway's computer itself, `http://localhost:7341` also works.
 
 In **Tune**, choose "An external mic" and pick the microphone. The sweep can then play in three ways:
 
@@ -360,7 +364,8 @@ odx serve --frontends airplay,spotify --writes level,stream
 
 The player appears as "odx". On the **Play** page:
 
-- **Output to the DEQX.** *Wired* plays to an audio device on the gateway's Mac, such as the unit's USB input.
+- **Output to the DEQX.** *Wired* plays to an audio device on the gateway's computer, such as the unit's USB input
+  (on Linux through `aplay`, to the ALSA device itself; built and unit-tested, not yet played on real hardware).
   *Wireless* lets the unit's own streamer play the gateway's stream over the network, a few seconds behind; it
   needs `--wireless-out` (README, "Turning features on").
 - **The unit's input is yours to switch.** odx does not change it when music starts. When the unit is on another
@@ -406,10 +411,11 @@ checks as any upload. Keep exports of the profiles you care about.
 
 ## Troubleshooting
 
-**The gateway cannot reach the unit (`no route to host`).** macOS keeps a new program off the local network until
-you allow it. Click Allow if the Mac asks, or open System Settings › Privacy & Security › Local Network and turn
+**The gateway cannot reach the unit (`no route to host`).** On macOS: the system keeps a new program off the local
+network until you allow it. Click Allow if the Mac asks, or open System Settings › Privacy & Security › Local Network and turn
 `odx` on. macOS grants this per program, so a binary at a new path may need it again. `make install` checks for
-this and warns.
+this and warns. On Linux there is no such permission: the message means what it says, and the unit's address or
+the network is where to look.
 
 **The unit is not found.** The gateway looks for `deqxy3.local` (the control box) and `deqx-gen-4.local` (the
 streamer), the factory names. If your network does not resolve them, pass the addresses:
@@ -418,31 +424,49 @@ be reached, the gateway's error says where it is looking.
 
 **"writes of class … are off on this gateway".** The gateway is read-only for that class. The message names the
 class and the flag: start `odx serve --writes` with it (or `all`). For an installed gateway, add the two lines
-`--writes` and the list to `~/Library/Application Support/odx/serve-flags` and run `make install` again.
+`--writes` and the list to the serve-flags file (`~/Library/Application Support/odx/serve-flags` on macOS,
+`~/.config/odx/serve-flags` on Linux) and run `make install` again.
 `odx status` shows which classes are on.
 
 **A volume change is refused as "above the ceiling".** Raise `--max-volume` if the level is safe on your system.
 The sweep and noise ceilings follow it down but not up: set `--max-sweep` and `--max-noise` too if you need them
 higher (they default to −20 and −25 dB).
 
-**Controls work on the Mac but not from another device's browser.** Writes are accepted only from the gateway's
-own page, opened by IP address, `localhost` or the Mac's `.local` name. If you reach it under another name, start
+**Controls work on the gateway's computer but not from another device's browser.** Writes are accepted only from the gateway's
+own page, opened by IP address, `localhost` or the computer's `.local` name. If you reach it under another name, start
 the gateway with `--allowed-host NAME`.
 
-**The browser will not use the microphone.** Open the page over HTTPS on port 7342, or on the Mac at
-`http://localhost:7341`. To avoid the certificate warning, download `/odx-ca.pem` from the gateway and trust it on
+**The browser will not use the microphone.** Open the page over HTTPS on port 7342, or on the gateway's
+computer at `http://localhost:7341`. To avoid the certificate warning, download `/odx-ca.pem` from the gateway and trust it on
 the device.
 
-**The gateway's microphone records silence, or cannot be opened.** macOS gives microphone access per program.
+**The gateway's microphone records silence, or cannot be opened.** On macOS: the system gives microphone access per
+program.
 Grant it in System Settings › Privacy & Security › Microphone to the program running the gateway: Terminal when
 you run `odx serve` by hand, `~/.local/bin/odx` for the installed service. Running `odx capture test` may bring up
 the prompt. Also check that the input's volume in Audio MIDI Setup is not at zero.
 
-**"no microphone capture or music decoding" in the log.** ffmpeg was not found. Install it (`brew install
-ffmpeg`), or point to it with `--ffmpeg PATH`.
+On Linux there is no permission to grant per program. Silence usually means the microphone's capture switch is
+muted or its level is at zero: open `alsamixer`, choose the card with F6, show capture with F4, unmute and raise
+it. "Could not be opened" means either that another program is recording from the same device (the gateway opens
+the ALSA device itself, which one program at a time can; PipeWire and PulseAudio let go of a microphone nothing is
+recording from), or that the gateway's user may not use sound devices: a service on a machine nobody is logged
+into usually needs its user in the `audio` group (`sudo usermod -aG audio $USER`). Logging in again is not enough
+for the installed service: it takes the group up only when the user's service manager starts again, so reboot, or
+run `sudo systemctl restart user@$(id -u).service` and then `systemctl --user restart odx`. The same holds for the
+wired output's device.
 
-**Spotify does not appear.** The `spotify` front end needs go-librespot (`brew install go-librespot`) and
-`--frontends` naming it.
+On Linux the microphone is opened at a rate of its own and ffmpeg converts to the recording's, so nothing in ALSA
+resamples a measurement. That is certain for a USB microphone, whose rates the kernel lists. For any other kind of
+input (a built-in codec, an I2S or HDMI input) they are not known before it is opened: it is asked for the
+recording's rate, 48 kHz, and if it does not have that rate ALSA resamples, crudely where its plugins package
+(`libasound2-plugins` on Debian) is not installed. Measure with a USB microphone.
+
+**"no microphone capture or music decoding" in the log.** ffmpeg was not found. Install it (macOS: `brew install
+ffmpeg`; Linux: your distribution's package, e.g. `sudo apt install ffmpeg`), or point to it with `--ffmpeg PATH`.
+
+**Spotify does not appear.** The `spotify` front end needs go-librespot (macOS: `brew install go-librespot`;
+Linux: its project's release on the `PATH`, for the installed service in `/usr/local/bin`) and `--frontends` naming it.
 
 **The music is muted and a red banner says setup mode is on.** Press "Turn off setup mode", or run `odx setup
 off`.
@@ -450,5 +474,5 @@ off`.
 **`make install` refuses to restart the gateway.** Something is in progress: a measurement, a comparison or
 playback. Finish or stop it and run `make install` again. `deploy/install.sh --check` only asks.
 
-**Something else.** The gateway's log is `~/Library/Logs/odx.log` for the installed service, or the terminal
-where you ran `odx serve`. `odx diag` lists the unit's own diagnostic logs.
+**Something else.** The gateway's log is `~/Library/Logs/odx.log` for the installed service on macOS and
+`journalctl --user -u odx` on Linux, or the terminal where you ran `odx serve`. `odx diag` lists the unit's own diagnostic logs.

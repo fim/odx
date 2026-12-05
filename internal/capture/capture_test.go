@@ -7,6 +7,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -103,7 +104,7 @@ func TestFFmpegCapturesTheChosenDeviceAndChannel(t *testing.T) {
 		samples[i] = int32(4000000 * math.Sin(float64(i)/10))
 	}
 	bin, argsFile := fakeFFmpeg(t, samples, "", 0)
-	src := &capture.FFmpeg{Bin: bin}
+	src := &capture.FFmpeg{Bin: bin, OS: "darwin"}
 	ds, err := src.Devices(context.Background())
 	if err != nil || len(ds) != 3 {
 		t.Fatalf("devices %v %v", ds, err)
@@ -141,19 +142,20 @@ func TestFFmpegCapturesTheChosenDeviceAndChannel(t *testing.T) {
 
 func TestSilenceIsReportedAsAPermissionProblem(t *testing.T) {
 	bin, _ := fakeFFmpeg(t, make([]int32, 48000), "", 0)
-	_, err := capture.Record(context.Background(), &capture.FFmpeg{Bin: bin}, capture.Spec{}, 1)
-	if !errors.Is(err, capture.ErrSilent) || !strings.Contains(err.Error(), "Microphone") {
+	_, err := capture.Record(context.Background(), &capture.FFmpeg{Bin: bin, OS: "darwin"}, capture.Spec{}, 1)
+	// What to do about it is the running system's (TestSilenceIsExplainedForTheSystem).
+	if !errors.Is(err, capture.ErrSilent) || !strings.Contains(err.Error(), capture.SilenceHelp(runtime.GOOS)) {
 		t.Fatalf("err %v", err)
 	}
 }
 
 func TestFFmpegFailureIsExplained(t *testing.T) {
 	bin, _ := fakeFFmpeg(t, nil, "[avfoundation @ 0x1] Failed to create AV capture input device: Cannot use Umik-1\n", 1)
-	_, err := capture.Record(context.Background(), &capture.FFmpeg{Bin: bin}, capture.Spec{}, 1)
+	_, err := capture.Record(context.Background(), &capture.FFmpeg{Bin: bin, OS: "darwin"}, capture.Spec{}, 1)
 	if !errors.Is(err, capture.ErrPermission) || !strings.Contains(err.Error(), "Cannot use Umik-1") {
 		t.Fatalf("err %v", err)
 	}
-	if _, err := (&capture.FFmpeg{}).Devices(context.Background()); !errors.Is(err, capture.ErrNoFFmpeg) {
+	if _, err := (&capture.FFmpeg{OS: "darwin"}).Devices(context.Background()); !errors.Is(err, capture.ErrNoFFmpeg) {
 		t.Fatalf("no ffmpeg: %v", err)
 	}
 }
@@ -245,7 +247,7 @@ func TestRealCapture(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	src := &capture.FFmpeg{Bin: bin}
+	src := &capture.FFmpeg{Bin: bin} // the system the test runs on
 	ds, err := src.Devices(context.Background())
 	t.Logf("devices: %+v (%v)", ds, err)
 	rec, err := capture.Record(context.Background(), src, capture.Spec{Device: os.Getenv("ODX_CAPTURE_DEVICE")}, 1)

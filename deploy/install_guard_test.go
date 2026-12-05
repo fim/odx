@@ -8,6 +8,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -193,6 +195,15 @@ func TestInstallGuardsFailClosedWhenTheGatewayDoesNotAnswer(t *testing.T) {
 	}
 }
 
+// needsMac skips a test of the macOS half of the installer where it cannot run: it edits the agent's plist with
+// plutil, which only macOS has. The Linux half is tested everywhere (install_systemd_test.go).
+func needsMac(t *testing.T) {
+	t.Helper()
+	if runtime.GOOS != "darwin" {
+		t.Skip("the launchd half of the installer needs macOS's plutil")
+	}
+}
+
 // install runs the whole installer with go and launchctl replaced by stand-ins (the build runs onBuild, a shell
 // line) and HOME in a temporary directory. It returns the exit code, the output, the launchctl calls made and HOME.
 func install(t *testing.T, url, onBuild string) (int, string, string, string) {
@@ -203,24 +214,48 @@ func install(t *testing.T, url, onBuild string) (int, string, string, string) {
 // installIn is install with HOME at home, which the test may have filled first.
 func installIn(t *testing.T, home, url, onBuild string, extra ...string) (int, string, string, string) {
 	t.Helper()
+	needsMac(t)
+	return installOn(t, "Darwin", home, url, onBuild, extra...)
+}
+
+// installOn runs the installer as on the system named (uname's "Darwin" or "Linux"), with the commands that build,
+// and that start and stop services, replaced by stand-ins. The calls returned are launchctl's arguments, a line a
+// call, and systemctl's with "systemctl" before them. The stand-in systemctl fails when ODX_TEST_SYSTEMCTL_FAILS is
+// set, and loginctl answers that lingering is off unless ODX_TEST_LINGER says "yes".
+func installOn(t *testing.T, system, home, url, onBuild string, extra ...string) (int, string, string, string) {
+	t.Helper()
 	script(t)
+	if _, err := os.ReadFile("odx.service"); err != nil { // read, so a changed template is not a cached result
+		t.Fatal(err)
+	}
 	bin := t.TempDir()
 	calls := filepath.Join(bin, "launchctl.calls")
 	for name, script := range map[string]string{
 		// go build -o OUT ./cmd/odx
 		"go":        "#!/bin/sh\n" + onBuild + "\necho built > \"$3\"\n",
 		"launchctl": "#!/bin/sh\necho \"$@\" >> " + calls + "\n",
+		"systemctl": "#!/bin/sh\n[ -z \"${ODX_TEST_SYSTEMCTL_FAILS:-}\" ] || { echo 'Failed to connect to bus: No medium found' >&2; exit 1; }\necho \"systemctl $@\" >> " + calls + "\n",
+		"loginctl":  "#!/bin/sh\necho \"Linger=${ODX_TEST_LINGER:-no}\"\n",
 	} {
 		if err := os.WriteFile(filepath.Join(bin, name), []byte(script), 0o755); err != nil {
 			t.Fatal(err)
 		}
 	}
-	env := []string{"HOME=" + home, "PATH=" + bin + ":/usr/bin:/bin:/usr/sbin:/sbin", "ODX_INSTALL_GATEWAY=" + url, "ODX_INSTALL_TIMEOUT=1", "ODX_INSTALL_NO_CHECK=1"}
-	if len(extra) > 0 {
-		env = append(env[:len(env)-1], extra...) // extra replaces ODX_INSTALL_NO_CHECK: the test runs the after-install check
+	// ODX_TEST_PATH replaces the system's directories on the PATH (a test of a machine that lacks a program).
+	systemPath := "/usr/bin:/bin:/usr/sbin:/sbin"
+	for _, e := range extra {
+		if v, ok := strings.CutPrefix(e, "ODX_TEST_PATH="); ok {
+			systemPath = v
+		}
 	}
-	// The stand-ins must be the ones found: the real launchctl would restart the gateway this machine runs.
-	for _, name := range []string{"go", "launchctl"} {
+	env := []string{"HOME=" + home, "PATH=" + bin + ":" + systemPath, "ODX_INSTALL_OS=" + system, "ODX_INSTALL_GATEWAY=" + url, "ODX_INSTALL_TIMEOUT=1", "ODX_INSTALL_NO_CHECK=1"}
+	if slices.ContainsFunc(extra, func(e string) bool { return strings.HasPrefix(e, "ODX_INSTALL_CHECK_WAIT=") }) {
+		env = env[:len(env)-1] // the test runs the after-install check
+	}
+	env = append(env, extra...)
+	// The stand-ins must be the ones found: the real launchctl or systemctl would restart the gateway this machine
+	// runs.
+	for _, name := range []string{"go", "launchctl", "systemctl", "loginctl"} {
 		which := exec.Command("sh", "-c", "command -v "+name)
 		which.Env = env
 		if got, err := which.Output(); err != nil || strings.TrimSpace(string(got)) != filepath.Join(bin, name) {
@@ -281,13 +316,18 @@ func TestInstallChecksAgainAfterTheBuild(t *testing.T) {
 // flag, and f answers an active comparison once flag exists).
 func installWith(t *testing.T, f *fakeGateway, flag string) (int, string, string, string) {
 	t.Helper()
-	inner := f.srv.Config.Handler
-	f.srv.Config.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	f.srv.Config.Handler = startsAComparisonOnce(flag, f.srv.Config.Handler)
+	return install(t, f.srv.URL, "touch "+flag)
+}
+
+// startsAComparisonOnce is a gateway that answers as inner does until the file flag exists, and from then on has a
+// comparison in progress.
+func startsAComparisonOnce(flag string, inner http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if _, err := os.Stat(flag); err == nil && r.URL.Path == "/api/compare" {
 			_, _ = w.Write([]byte(`{"active":{"id":"cmp-9","mode":"ab"},"comparisons":[]}`))
 			return
 		}
 		inner.ServeHTTP(w, r)
 	})
-	return install(t, f.srv.URL, "touch "+flag)
 }

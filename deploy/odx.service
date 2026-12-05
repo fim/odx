@@ -1,0 +1,18 @@
+# Always-on odx gateway, as a systemd user service (Linux). Installed by `make install` (deploy/install.sh) into
+# ~/.config/systemd/user, which fills in ExecStart: the installed binary, `serve --listen :7341`, and then the
+# arguments in ~/.config/odx/serve-flags (one per line). Writes to the unit (--writes) and the network players
+# (--frontends) are opted into there, never here.
+#
+# It runs as the user who installed it, while that user is logged in; `loginctl enable-linger` has it start at boot and
+# stay. Its output is in the journal: journalctl --user -u odx
+[Unit]
+Description=odx gateway for the DEQX Pre-8
+Documentation=https://github.com/fim/odx
+
+[Service]
+ExecStart=__EXEC__
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

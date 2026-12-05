@@ -20,7 +20,7 @@ any music and both sides see what is playing.
 
 ```
  Roon / Lyrion ── SlimProto ─┐
- UPnP controller ─ renderer ─┤                 ┌─ wired:    a CoreAudio output on this Mac (the DEQX's USB input)
+ UPnP controller ─ renderer ─┤                 ┌─ wired:    an audio output of this computer (the DEQX's USB input)
  iPhone / Mac ──── AirPlay 1 ┼─► streamer.Hub ─┤
  Spotify app ───── go-librespot (sidecar) ─────┘ └─ wireless: an endless HTTP stream the DEQX's Volumio plays
                                    │
@@ -41,8 +41,9 @@ any music and both sides see what is playing.
 
 ## Outputs (both built; one is selected at a time, kept in prefs)
 
-- **wired**: ffmpeg's `audiotoolbox` output to a CoreAudio device chosen by name (`ffmpeg -f audiotoolbox
-  -list_devices true`), restarted when the track's rate changes so nothing is resampled when the device follows.
+- **wired**: an audio device of the gateway's computer, chosen by name. On macOS, ffmpeg's `audiotoolbox` output to
+  a CoreAudio device (`ffmpeg -f audiotoolbox -list_devices true`); on Linux, `aplay` to an ALSA device
+  (`/proc/asound`). Restarted when the track's rate changes so nothing is resampled when the device follows.
   Never required: with no device chosen the output is unavailable and says so.
 - **wireless**: `GET /api/streamer/live.flac` (and `.wav`): one endless stream of what the hub plays, FLAC by
   default (lossless, half the bandwidth of WAV). The hub tells the DEQX's Volumio to play that URL through
@@ -213,6 +214,34 @@ Setup; everything else is resampled by macOS and says so.
 - Delay: **assumed, not measured**, about 0.25 s at 44.1 kHz: the pipe to ffmpeg (64 KiB), its two queued buffers
   (≤ 1024 frames each) and 20 ms for the device.
 - Stopping lets ffmpeg play out what it holds (killed after 1.5 s).
+
+**Wired on Linux: `aplay` to the ALSA device itself** (`output_wired_alsa.go`). Built and unit-tested; **it has not
+played to a real device**, so everything here is from ALSA's and ffmpeg's documentation and source, not from
+listening.
+
+- Devices are the ones `/proc/asound/pcm` lists as playing, named by their card (`card: device` where a card has
+  several, `name (2)` for a second of the same name). A device's id is its ALSA name, `plughw:CARD=<id>,DEV=<n>`,
+  which stays when cards are re-plugged in another order.
+- Playing runs `aplay -q -D plughw:… -t raw -f S32_LE -c 2 -r <rate> --buffer-time=200000`, fed the hub's samples
+  on its standard input. Not ffmpeg: its ALSA output asks the device for the largest buffer it offers (up to 131072
+  frames, three seconds at 44.1 kHz), and so plays that far behind; aplay's buffer is ours to set, and it plays out
+  what it holds when its input ends. Real aplay 1.2.8 was checked to take these arguments (on ALSA's `null` device).
+- `plughw:` is the hardware device through ALSA's plug layer: **the gateway has the device alone**. No sound server
+  is in the path and no other program's sound is mixed in, which macOS cannot promise; in exchange, while PipeWire,
+  PulseAudio or anything else holds the device, opening it fails ("Device or resource busy") and the output says so.
+- The plug layer passes the stream on untouched where the device takes it and converts where it does not: the
+  sample format to the device's own (a 24-bit device gets the top 24 bits), and the rate only for a device that
+  cannot run at the track's. A DAC that does every rate is therefore never resampled, with nothing to set anywhere.
+- What the device really runs at is read from the kernel while it plays
+  (`/proc/asound/card<N>/pcm<D>p/sub0/hw_params`: rate and sample format), so `output.wired.rate` and `resampled`
+  are what ALSA is doing, and `output.wired.bits` is how many bits reach the device. What the device was listed
+  with before the output opened it is another program's use of it and is not kept; the listing is read again right
+  after the start, and each time the state is asked for until the kernel has the rate. `bitPerfect` needs the rate to
+  be the track's and the device's samples to hold the track's bits; before the first listing after a start, and for
+  a sample format odx does not know, the rate is unknown and `bitPerfect` is false.
+- Delay: **assumed, not measured**, about 0.4 s at 44.1 kHz: the pipe to aplay (64 KiB), aplay's 200 ms buffer and
+  20 ms for the device.
+- Needs `aplay` (alsa-utils), not ffmpeg. Without it the output's state says so.
 
 **Wireless.** `live.flac` is 24-bit FLAC from an ffmpeg child per client (16- and 24-bit tracks lossless, checked
 by a round trip in the tests; a 32-bit track loses its lowest 8 bits and `bitPerfect` is false); `live.wav` is 24-bit

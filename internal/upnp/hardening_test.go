@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestRequestsFromWebPagesAreRefused(t *testing.T) {
@@ -32,12 +33,21 @@ func TestASubscriberThatKeepsFailingIsDropped(t *testing.T) {
 	gone := func() bool {
 		return h.gena("SUBSCRIBE", "RenderingControl", map[string]string{"SID": sid}).StatusCode == http.StatusPreconditionFailed
 	}
-	for v := 1; v <= 50 && !gone(); v++ {
-		h.must("RenderingControl", "SetVolume", "InstanceID", "0", "Channel", "Master", "DesiredVolume", strconv.Itoa(v))
-		eventuallyQuiet(h)
-	}
+	changeUntil(h, gone)
 	if !gone() {
-		t.Fatal("a subscriber nobody listens for is still subscribed after 50 events")
+		t.Fatal("a subscriber nobody listens for is still subscribed after ten seconds of events")
+	}
+}
+
+// changeUntil changes the volume, again and again, until done says so or ten seconds have gone. A count of changes
+// would not do: several made within one gap between events are sent as one, and how many fit in a gap is the
+// machine's speed (in a Linux container fifty changes made three events, and the subscriber was never dropped).
+func changeUntil(h *harness, done func() bool) {
+	h.t.Helper()
+	for v, deadline := 1, time.Now().Add(10*time.Second); !done() && time.Now().Before(deadline); v++ {
+		h.must("RenderingControl", "SetVolume", "InstanceID", "0", "Channel", "Master", "DesiredVolume", strconv.Itoa(1+v%50))
+		eventuallyQuiet(h)
+		time.Sleep(2 * time.Millisecond)
 	}
 }
 

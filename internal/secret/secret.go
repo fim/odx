@@ -1,6 +1,7 @@
 // Package secret keeps small files encrypted at rest: AES-256-GCM under a key held in the macOS login keychain
 // (through security(1), never with the key on a command line), or in memory for tests. The comparison store
-// (internal/gateway) uses it, under its own keychain item.
+// (internal/gateway) uses it, under its own keychain item. Where there is no keychain (Linux) the store is not
+// sealed at all: it is written with WriteFileAtomic, readable by its owner alone.
 package secret
 
 import (

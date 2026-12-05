@@ -224,7 +224,7 @@ func (c *cli) streamerStatus() error {
 			line += " at " + khz(o.Wired.Rate)
 		}
 		if o.Wired.Resampled {
-			line += ", resampled by CoreAudio (the device runs at another rate than the track)"
+			line += ", resampled by the system (the device runs at another rate than the track)"
 		}
 		if o.Wired.Error != "" {
 			line += ": " + o.Wired.Error

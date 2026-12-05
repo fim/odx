@@ -31,7 +31,7 @@ func TestCloseDuringAReadIsACleanEOF(t *testing.T) {
 	if err := os.WriteFile(bin, []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	s, err := (&capture.FFmpeg{Bin: bin}).Open(context.Background(), capture.Spec{})
+	s, err := (&capture.FFmpeg{Bin: bin, OS: "darwin"}).Open(context.Background(), capture.Spec{})
 	if err != nil {
 		t.Fatal(err)
 	}

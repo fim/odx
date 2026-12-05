@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-// Output is where the hub plays: the wired CoreAudio device or the wireless HTTP stream. The hub calls one output
+// Output is where the hub plays: the wired audio device or the wireless HTTP stream. The hub calls one output
 // from one goroutine at a time, except Stop, which may come from another to unblock a Write, and may come twice.
 type Output interface {
 	// Start prepares the output for PCM in f (s32le interleaved stereo at f.Rate). The hub stops and starts the

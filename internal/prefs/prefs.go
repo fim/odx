@@ -169,7 +169,7 @@ type Data struct {
 // them.
 type Streamer struct {
 	Output     string `json:"output,omitempty"`     // "wired", "wireless" or "" (none chosen)
-	Device     string `json:"device,omitempty"`     // the wired output's CoreAudio device, by name or id
+	Device     string `json:"device,omitempty"`     // the wired output's audio device, by name or id
 	VolumeMode string `json:"volumeMode,omitempty"` // "fixed" (also when empty) or "down"
 	// Frontends holds the front ends switched on or off by hand, by id; one not listed is on when the gateway was
 	// started with it.

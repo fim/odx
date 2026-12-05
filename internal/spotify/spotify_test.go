@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"syscall"
@@ -59,6 +60,16 @@ func TestIdentity(t *testing.T) {
 	}
 }
 
+// The fix for a missing go-librespot is the system's: Homebrew has it, Linux does not.
+func TestInstallHintIsTheSystemsOwnWay(t *testing.T) {
+	if got := installHint("darwin"); !strings.Contains(got, "brew install go-librespot") {
+		t.Errorf("macOS: %q", got)
+	}
+	if got := installHint("linux"); strings.Contains(got, "brew") || !strings.Contains(got, "PATH") || !strings.Contains(got, "ODX_GO_LIBRESPOT") {
+		t.Errorf("Linux: %q", got)
+	}
+}
+
 func TestMissingBinaryIsAnErrorWithTheFix(t *testing.T) {
 	f := New(streamer.Config{Name: "odx", Sink: &fakeSink{}, Logf: t.Logf, DataDir: t.TempDir()})
 	f.find = func() (string, error) { return "", errNotInstalled }
@@ -67,7 +78,7 @@ func TestMissingBinaryIsAnErrorWithTheFix(t *testing.T) {
 	done := make(chan error, 1)
 	go func() { done <- f.Run(ctx) }()
 	eventually(t, "the error status", func() bool { return f.Status().State == "error" })
-	if d := f.Status().Detail; !strings.Contains(d, "brew install go-librespot") {
+	if d := f.Status().Detail; !strings.Contains(d, installHint(runtime.GOOS)) {
 		t.Fatalf("detail %q does not say how to fix it", d)
 	}
 	cancel()

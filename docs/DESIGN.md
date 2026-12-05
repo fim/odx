@@ -1,7 +1,8 @@
 # odx — design
 
-odx is **one Go binary** that runs always-on on a computer near the unit (a Mac today: the installer, the keychain
-and the microphone capture are macOS's). `odx serve` is the gateway and web UI; every other `odx …` subcommand is a
+odx is **one Go binary** that runs always-on on a computer near the unit: a Mac, where it has been used, or a Linux
+machine (amd64 or arm64), where it is built and unit-tested but has not yet run on real hardware against a real unit
+(see "Systems" below). `odx serve` is the gateway and web UI; every other `odx …` subcommand is a
 thin CLI client of that gateway. This file is the design reference: what each part does and why it is built that
 way. The unit's own protocol is in `docs/API-MAP.md`.
 
@@ -45,7 +46,7 @@ way. The unit's own protocol is in `docs/API-MAP.md`.
 | `internal/unit` | DEQX domain: parses mixer elements, `State` (volume, mute, source, trims, profile, delays, PEQ), source table, dB quantisation and limits. Typed ops over a `jrpc` caller. |
 | `internal/gateway` | Connection supervisor (reconnect with backoff), state cache, event fan-out, HTTP API, SSE, embedded web UI. |
 | `internal/volumio` | Volumio REST client (state, transport). |
-| `internal/secret` | Small files encrypted at rest: a 32-byte key in the macOS login keychain through `security(1)` (stdin only, read back, cached) or in memory for tests, AES-256-GCM sealing behind a magic line, atomic 0600 writes. Used by the comparison store. |
+| `internal/secret` | Small files encrypted at rest: a 32-byte key in the macOS login keychain through `security(1)` (stdin only, read back, cached) or in memory for tests, AES-256-GCM sealing behind a magic line, atomic 0600 writes. Used by the comparison store (unsealed, 0600, where there is no keychain: Linux). |
 | `internal/average` | Spatial averaging of in-room measurements: smoothed magnitudes on a log grid, power or dB average, band normalisation, weights, per-frequency spread. |
 | `internal/roomeq` | Room EQ cuts from one in-room sweep or from an averaged magnitude response with its spread. |
 | `internal/validate` | Checks after a fix: tolerance bands per third octave, L/R, pre-ringing, the plain-language summary; the purpose and tag vocabulary. |
@@ -53,9 +54,10 @@ way. The unit's own protocol is in `docs/API-MAP.md`.
 | `internal/prefs` | The listener's favourites, dated notes, orphans and local input names: one JSON file, validation and bounds (shared by the gateway, the CLI and the MCP schemas). Pure. |
 | `internal/signal` | Steady test signals for the streamer: band-limited pink noise (RMS level, deterministic) and a sine tone. |
 | `internal/media` | The music folder (`os.Root`: nothing outside it, links included), decoding to 48 kHz stereo natively (a 48 kHz WAV) or through ffmpeg on the opened file, and WAVs generated on demand (seekable, for range requests). |
-| `internal/capture` | Recording the Mac's microphone through ffmpeg's avfoundation input: devices, the one chosen by a piece of its name, a stream or a fixed recording; silence and permission errors explained; a real-time `Fake` for tests. |
+| `internal/capture` | Recording a microphone on the gateway's computer through ffmpeg: its avfoundation input on macOS, its ALSA input on Linux (the system is chosen at run time behind one interface, so both are tested everywhere). Devices, the one chosen by a piece of its name, a stream or a fixed recording; silence and refusals explained for the system they happen on; a real-time `Fake` for tests. |
+| `internal/alsa` | Linux's sound devices as the kernel lists them in `/proc/asound`: cards, each card's devices and whether they play or record, their ALSA names, and what an open device runs at. Plain file reading, no Linux-only code. Used by the capture and the wired output. |
 | `internal/live` | The transfer function from music: PHAT alignment, clock-drift tracking, H and coherence (one input, or left and right separated), per-state averages, impulses. Pure. |
-| `internal/streamer` | The gateway as a network player (docs/STREAMER.md): the contract front ends are built against, the hub (one session, newest wins), the ffmpeg decoder, the wired (CoreAudio) and wireless (endless HTTP stream) outputs, the reference ring and its fixed-rate timeline. No gateway knowledge. |
+| `internal/streamer` | The gateway as a network player (docs/STREAMER.md): the contract front ends are built against, the hub (one session, newest wins), the ffmpeg decoder, the wired (CoreAudio through ffmpeg on macOS, ALSA through aplay on Linux) and wireless (endless HTTP stream) outputs, the reference ring and its fixed-rate timeline. No gateway knowledge. |
 | `internal/status`, `internal/levels` | The unit's other services: DeqxStatus getters on :4320 (identity, audio settings, board health; its setters are never called) and the level-meter stream on :9002. |
 | `internal/fir` | The unit's profile FIR (one 8-channel 48 kHz WAV): parse, encode in both layouts the unit stores, frequency response, and `Check`, the upload rules (taps, gain, the tweeter rule). `firtest` builds a synthetic profile for tests. |
 | `internal/measure` | The unit's own sweep engine on wss :9000 (setup mode): the client, impulse peak and polarity, first reflection, gated response, a REW-importable WAV, harmonic distortion from the raw sweep. `measuretest` is its fake. |
@@ -1097,6 +1099,26 @@ id, stage, title, side}`) shows what runs, on every page.
 by `--ffmpeg`, `PATH`, then `/opt/homebrew/bin` and `/usr/local/bin` (a launchd agent's `PATH` has neither). Without
 it the gateway still runs: capture and non-WAV music are unavailable (503 with the reason).
 
+**On Linux** (`capture/alsa.go`, `internal/alsa`) the inputs are the devices `/proc/asound/pcm` lists as capturing,
+named by their card (`/proc/asound/cards`; "card: device" where a card has several): the kernel's own files, in one
+format whatever the system's language, with nothing to install or run. Recording runs `ffmpeg -f alsa -c:a pcm_s32le
+-ar <rate> -ac <channels> -i plughw:CARD=<id>,DEV=<n> [-af pan=…] -ac 1 -ar <rate> -f s24le pipe:1`: the device
+itself through ALSA's plug layer, asked for 32-bit samples (ffmpeg's ALSA input asks for 16 unless told, which would
+cost the UMIK-1 a third of its bits), two channels or as many as the channel kept needs, and a rate of the device's
+own: the first `-ar` is `alsa.NativeRate` (the recording's rate when the device has it, else the nearest above),
+read from the `Rates:` the kernel lists in `/proc/asound/card<N>/stream<D>`, so that the plug layer, which would
+resample with whatever converter the system has (a linear one without ALSA's plugins), converts no rate, and ffmpeg
+resamples to the second `-ar` as on macOS. The plug layer's other conversions (24 bits into 32, mono onto two
+channels) lose nothing. The limit: only USB audio cards have that file. For any other card the device is asked
+for the recording's rate, and if it lacks it ALSA resamples unseen. The UMIK-1 runs at the 48 kHz the gateway
+records at. The device is opened directly, so while another program records from it
+(or a sound server does on its behalf) ALSA answers "busy": that and "permission denied" are `ErrPermission` with
+Linux's own advice (the `audio` group, and that a service takes it up only when the user's service manager
+restarts; the other program), and exact zeros are `ErrSilent` with the capture switch
+and level as the first suspects. Any other system gets `ErrUnsupported` (503) instead of an ffmpeg error. **None of
+this has recorded from a real microphone on Linux**: it is tested against a stand-in ffmpeg and hand-written
+`/proc/asound` files, and real ffmpeg 5.1 was only checked to take the arguments (on ALSA's `null` device).
+
 **Microphone permission.** macOS grants the microphone per *responsible* process: ffmpeg is the gateway's child, so
 what counts is the gateway's permission (run by hand, the terminal app's; as the launchd agent, the `odx` binary's).
 A process without it gets digital silence (or avfoundation refuses the device): a recording of exact zeros is
@@ -1485,8 +1507,8 @@ CLI: `odx validate …`, `odx measure ls [--profile] [--eq-set] [--purpose] [--t
 [--sessions] [--gap]`; MCP: `odx_measurements_find`, `odx_validate_report` (read-only; bounds from `validate`,
 `roomeq`).
 
-Measurements persist as JSON files in `--data-dir` (default `~/Library/Application Support/odx/measurements`, or
-`$ODX_DATA`). `--measure-url` overrides `wss://UNIT:9000`; `--max-sweep` (default −20) must not exceed `--max-volume` (default −30; left
+Measurements persist as JSON files in `--data-dir` (default `~/Library/Application Support/odx/measurements` on macOS
+and `~/.local/share/odx/measurements` on Linux, or `$ODX_DATA`). `--measure-url` overrides `wss://UNIT:9000`; `--max-sweep` (default −20) must not exceed `--max-volume` (default −30; left
 unset, `--max-sweep` follows a lower `--max-volume` down).
 Level meters (the unit's `:9002` stream) are served at `GET /api/levels` (HTTP API, above).
 
@@ -1843,7 +1865,11 @@ secret the file is sealed: a magic line (`compareMagic`, `internal/gateway/compa
 keychain as service `odx`, account `compare-key` (`internal/secret`, created on first save, never on a command line),
 0600, temp file and
 rename. `--compare-key plain` writes it as JSON, 0600, and exists only for systems without a keychain: it is refused on
-macOS, and the keychain is refused elsewhere. On startup the active comparison resumes exactly: labels, what is
+macOS, and the keychain is refused elsewhere. On Linux plain is therefore the default and the only choice: the file
+is readable by the gateway's user alone, in a 0700 directory (`serve` closes the data directory to other users
+when it starts, `closeAppDir`, the other stores having made it 0755; on Linux only), and the blind secret is as safe as that user's files
+are. No keyring is used (a service without a desktop session has none to count on), and a key in a file beside the
+one it locks would add nothing to the file's mode. On startup the active comparison resumes exactly: labels, what is
 playing, trims, ratings, ABX progress, the blind mask, and the base (Master − `applied`, the unit having kept
 playing). **Nothing is sent to the unit on restore**; the next switch works as usual. A file that cannot be read
 (garbage, another key, no key, plain where sealed is expected, a newer version) or does not add up (`compare.Restore`
@@ -2060,7 +2086,15 @@ is how long a run may stay silent before the gateway puts its restore point back
 minutes, a negative duration means never (the watchdog only offers the point, and the banner asks).
 `--music-dir` (default `~/Music`, `$ODX_MUSIC`; empty disables), `--ffmpeg` (`$ODX_FFMPEG`), `--capture-device`
 (default `umik`), `--max-noise` (default −25 dB) and `--playback-url` (`$ODX_PLAYBACK_URL`) configure the closed loop.
-Always-on: a launchd agent at `~/Library/LaunchAgents/io.odx.gateway.plist`.
+Always-on: a launchd agent at `~/Library/LaunchAgents/io.odx.gateway.plist` on macOS, a systemd user service at
+`~/.config/systemd/user/odx.service` on Linux.
+
+**Where the files are.** Everything the gateway keeps sits in one per-user directory (`appDir`, `cmd/odx/main.go`),
+the measurements in `measurements` inside it and the other stores beside that. On macOS it is
+`~/Library/Application Support/odx` (`os.UserConfigDir`). On Linux it is `$XDG_DATA_HOME/odx`, or
+`~/.local/share/odx` without one (a relative `$XDG_DATA_HOME` is ignored, as the XDG Base Directory Specification
+says): what odx keeps is data, not configuration. The one configuration file is the installer's serve-flags, which on
+Linux is in `$XDG_CONFIG_HOME/odx` (`~/.config/odx`).
 
 **Installing** (`make install`, `deploy/install.sh`) restarts the gateway, which would cut off whatever it is in the
 middle of, so the installer asks the running gateway first and refuses (exit 3, saying what) while `GET /api/state`
@@ -2075,11 +2109,51 @@ the binary is built beside the installed one and moved into place only then, so 
 running binary the installed one. `ODX_FORCE_INSTALL=1` skips the guards; `deploy/install.sh --check` runs them
 alone. Tested against a fake gateway, with `go` and `launchctl` replaced by stand-ins (`deploy/install_guard_test.go`).
 
-**Extra serve arguments** live in `~/Library/Application Support/odx/serve-flags`, one argument per line (blank lines
+**On Linux** the same script (it asks `uname`) installs a systemd user service from `deploy/odx.service` in place
+of the launchd agent: `Restart=always` with `RestartSec=5` for the agent's `KeepAlive` and `ThrottleInterval`,
+`WantedBy=default.target` for `RunAtLoad`, the journal (`journalctl --user -u odx`) for the log file. The guards,
+the build beside the installed binary and the warnings are the same code. It runs `systemctl --user daemon-reload`,
+`enable` and `restart`, and where lingering is off it says that the service runs only while its user is logged in
+and names `loginctl enable-linger`, without running it. The after-install check reads `connected` without python,
+and takes "no route to host" for what it says (there is no Local Network permission to name). Tested with
+`systemctl` and `loginctl` replaced by stand-ins (`deploy/install_systemd_test.go`), on macOS and in a Linux
+container; real systemd 252 was asked only to verify a unit the installer wrote. **It has not installed a service on
+a real Linux system.**
+
+**Extra serve arguments** live in `~/Library/Application Support/odx/serve-flags` (Linux:
+`~/.config/odx/serve-flags`), one argument per line (blank lines
 and `#` lines skipped); every install appends them to the agent's `ProgramArguments` (through `plutil`, so spaces and
-XML's special characters arrive whole). The repo's plist template stays the same for everyone; a machine's own
+XML's special characters arrive whole; on Linux to the unit's `ExecStart`, each argument in double quotes with `\`
+and `"` escaped and `%` and `$` doubled, so systemd expands nothing in them). The repo's plist template stays the same for everyone; a machine's own
 choices (`--writes`, `--wireless-out`, `--live-dump DIR`, …) live beside its data, not in the repo. Without
 `--writes` there the installed gateway is read-only, and the installer says so (Write classes).
+
+## Systems
+
+odx runs on macOS and Linux. What differs between them is behind four seams, each chosen at run time from
+`runtime.GOOS` (or `uname` in the installer) rather than by build tags, so the code for one system is compiled and
+tested on the other:
+
+| | macOS | Linux |
+|---|---|---|
+| Microphone on the gateway's computer | ffmpeg `-f avfoundation` | ffmpeg `-f alsa` on `plughw:`, devices from `/proc/asound` |
+| Wired output | ffmpeg `-f audiotoolbox` (shared device, CoreAudio resamples and mixes) | `aplay` on `plughw:` (the device alone; ALSA converts only what the device cannot do) |
+| Comparisons at rest | AES-256-GCM, key in the login keychain | JSON, mode 0600 |
+| Data | `~/Library/Application Support/odx` | `~/.local/share/odx` (`$XDG_DATA_HOME`) |
+| Always-on service | launchd agent, log file | systemd user service, journal |
+| Shared UDP ports (mDNS 5353, SSDP 1900) | `SO_REUSEADDR` + `SO_REUSEPORT` | the same, with `golang.org/x/sys/unix`'s constants |
+
+The only build-tagged files are the socket options (`internal/netx/share_unix.go`, and the multicast sockets that
+were already per-system) and a test's `dup2`. `make cross` builds and vets all four targets.
+
+**What has and has not been done on Linux.** Cross-compiled and vetted for amd64 and arm64. The whole Go test suite
+run in a Linux container (arm64, Debian 12, Go 1.27, no network), which found and fixed one real fault: the Spotify
+sidecar's lifeline used `kill -TERM -- -pgid`, which dash (Debian's `/bin/sh`) does not take, so a killed gateway
+would have left go-librespot running. The Linux-only paths (ALSA capture, the aplay output, the systemd installer,
+the XDG directories) are unit-tested against stand-ins. Real ffmpeg, aplay and systemd were only asked to accept
+what odx gives them. **Never run: odx on real Linux hardware, against a real unit, with a real microphone or audio
+device.** Not built for Linux: a keyring for the comparison key, PulseAudio or PipeWire as a capture or output path
+(ALSA devices are opened directly), and the computer's friendly name (the host name is used).
 
 ## HTTPS
 `odx serve` also listens on `--tls-listen` (default `:7342`; empty disables) so pages can use the microphone from

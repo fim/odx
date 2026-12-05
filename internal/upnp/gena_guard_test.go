@@ -58,10 +58,7 @@ func TestEventsToAPeerAreDialledUnderTheGuard(t *testing.T) {
 	gone := func() bool {
 		return h.gena("SUBSCRIBE", "RenderingControl", map[string]string{"SID": sid}).StatusCode == http.StatusPreconditionFailed
 	}
-	for v := 1; v <= 50 && !gone(); v++ {
-		h.must("RenderingControl", "SetVolume", "InstanceID", "0", "Channel", "Master", "DesiredVolume", fmt.Sprint(v))
-		eventuallyQuiet(h)
-	}
+	changeUntil(h, gone)
 	if n := len(ev.all()); n != 0 {
 		t.Fatalf("%d events reached an address of this machine for a subscriber that is not on it", n)
 	}

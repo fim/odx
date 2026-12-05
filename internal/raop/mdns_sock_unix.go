@@ -7,28 +7,20 @@ import (
 	"fmt"
 	"net"
 	"syscall"
+
+	"github.com/fim/odx/internal/netx"
 )
 
 // openMDNS opens the multicast socket of an mDNS responder on the interface that has address local: bound to port
-// (5353) shared with whatever else answers mDNS on this machine (macOS's own responder does), a member of
+// (5353) shared with whatever else answers mDNS on this machine (macOS's own responder does, as Avahi or
+// systemd-resolved do on Linux), a member of
 // 224.0.0.251 on that interface only, and sending there.
 func openMDNS(local net.IP, port int) (*net.UDPConn, error) {
 	ip4 := local.To4()
 	if ip4 == nil {
 		return nil, fmt.Errorf("mDNS: %v is not an IPv4 address", local)
 	}
-	lc := net.ListenConfig{Control: func(_, _ string, c syscall.RawConn) error {
-		var serr error
-		err := c.Control(func(fd uintptr) {
-			if serr = syscall.SetsockoptInt(int(fd), syscall.SOL_SOCKET, syscall.SO_REUSEADDR, 1); serr == nil {
-				serr = syscall.SetsockoptInt(int(fd), syscall.SOL_SOCKET, syscall.SO_REUSEPORT, 1)
-			}
-		})
-		if err != nil {
-			return err
-		}
-		return serr
-	}}
+	lc := net.ListenConfig{Control: netx.SharePort}
 	pc, err := lc.ListenPacket(context.Background(), "udp4", fmt.Sprintf("0.0.0.0:%d", port))
 	if err != nil {
 		return nil, fmt.Errorf("mDNS: %w", err)

@@ -214,3 +214,16 @@ func TestFindFFmpeg(t *testing.T) {
 		t.Fatalf("explicit: %q %v", got, err)
 	}
 }
+
+// A message that says ffmpeg is missing says how to get it on the system it is missing from.
+func TestInstallFFmpegIsTheSystemsOwnWay(t *testing.T) {
+	if got := media.InstallFFmpeg("darwin"); got != "brew install ffmpeg" {
+		t.Errorf("macOS: %q", got)
+	}
+	if got := media.InstallFFmpeg("linux"); strings.Contains(got, "brew") || !strings.Contains(got, "apt install ffmpeg") {
+		t.Errorf("Linux: %q", got)
+	}
+	if got := media.InstallFFmpeg("plan9"); strings.Contains(got, "brew") || strings.Contains(got, "apt") {
+		t.Errorf("another system: %q", got)
+	}
+}

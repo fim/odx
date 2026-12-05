@@ -152,7 +152,7 @@ func TestAPipeThatFailsIsOpenedAgainAndSaysSo(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := rc.Control(func(fd uintptr) { err = syscall.Dup2(dir, int(fd)) }); err != nil {
+	if err := rc.Control(func(fd uintptr) { err = dup2(dir, int(fd)) }); err != nil {
 		t.Fatal(err)
 	}
 	eventually(t, "the status to say the pipe failed", func() bool {

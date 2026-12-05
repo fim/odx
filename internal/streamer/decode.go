@@ -11,13 +11,16 @@ import (
 	"os"
 	"os/exec"
 	"regexp"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/fim/odx/internal/media"
 )
 
 // ErrNoFFmpeg: the stream needs ffmpeg to decode (or the output needs it to play), and there is none.
-var ErrNoFFmpeg = errors.New("ffmpeg is not installed (brew install ffmpeg), or not where the gateway looks")
+var ErrNoFFmpeg = errors.New("ffmpeg is not installed (" + media.InstallFFmpeg(runtime.GOOS) + "), or not where the gateway looks")
 
 // FindFFmpeg returns the ffmpeg to run: explicit if given (it must exist), else the one on PATH, else Homebrew's
 // usual places (a launchd agent's PATH does not include /opt/homebrew/bin).

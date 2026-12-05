@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"syscall"
@@ -64,7 +65,16 @@ func renderConfig(s settings) string {
 	return b.String()
 }
 
-var errNotInstalled = errors.New("go-librespot is not installed. Install it with: brew install go-librespot")
+var errNotInstalled = errors.New("go-librespot is not installed. " + installHint(runtime.GOOS))
+
+// installHint says how go-librespot is installed on the system goos. Homebrew has it; elsewhere it is its project's
+// own release (or a build of it), put where the gateway finds it.
+func installHint(goos string) string {
+	if goos == "darwin" {
+		return "Install it with: brew install go-librespot"
+	}
+	return "Put its binary on the gateway's PATH (/usr/local/bin is on an installed service's) or name it in ODX_GO_LIBRESPOT (https://github.com/devgianlu/go-librespot)"
+}
 
 // homebrewPlaces are where Homebrew puts the binary; the gateway runs under launchd, whose PATH has neither.
 var homebrewPlaces = []string{"/opt/homebrew/bin/go-librespot", "/usr/local/bin/go-librespot"}

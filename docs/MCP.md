@@ -46,7 +46,7 @@ claude mcp add odx-rw --env ODX_GATEWAY=http://192.0.2.20:7341 -- odx mcp --mcp 
 
 ### Claude Desktop
 
-In `~/Library/Application Support/Claude/claude_desktop_config.json`:
+In `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS):
 
 ```json
 {

@@ -138,9 +138,9 @@
         <div id="insecure" class="insecure" hidden>
             <p><strong>This page cannot use a microphone here.</strong> Browsers allow microphone input only on a secure
               page. Open it over HTTPS: <a id="secure-url" href="https://localhost:7342/measure.html?method=mic">https://localhost:7342/measure.html</a>.
-              The first time, accept the certificate warning (it is this Mac's own), or trust
+              The first time, accept the certificate warning (it is the gateway's own), or trust
               <a id="ca-url" href="/odx-ca.pem">the odx certificate authority</a> on this device.
-              On the Mac itself, <a id="local-url" href="http://localhost:7341/measure.html?method=mic">http://localhost:7341/measure.html</a> also works.</p>
+              On the gateway's computer itself, <a id="local-url" href="http://localhost:7341/measure.html?method=mic">http://localhost:7341/measure.html</a> also works.</p>
             <p>From a phone you can still play the sweep file and upload a recording made elsewhere, below.</p>
           </div>
         <div id="meter-block" class="meter-block">
@@ -156,7 +156,7 @@
           </div>
           <p id="input-facts" class="note" hidden></p>
           <p id="umik-note" class="note" hidden>The UMIK-1 has a fixed gain: set the level with the playback volume, not
-            the input. Leave the Mac's input volume for it at maximum (the calibration's sensitivity assumes it). Aim for
+            the input. Leave the computer's input volume for it at maximum (the calibration's sensitivity assumes it). Aim for
             sweep peaks of 75–85 dB SPL, about −37 to −27 dBFS on a UMIK-1 (it reads −18 dBFS at 94 dB SPL).</p>
           <div class="cal-row">
             <label class="fld grow"><span class="lbl">Calibration</span><select id="cal" class="sel"><option value="">None</option></select></label>
@@ -309,7 +309,7 @@
                 <option value="direct">Direct (wired, USB, optical)</option>
                 <option value="wireless">AirPlay / Bluetooth / streamer (+4 s)</option>
               </select></label>
-              <p class="note">For AirPlay: choose the AirPlay device as the Mac's sound output and leave Output on "System default". Keep the player's volume fixed and its EQ off; set the level on the DEQX.</p>
+              <p class="note">For AirPlay: choose the AirPlay device as the computer's sound output and leave Output on "System default". Keep the player's volume fixed and its EQ off; set the level on the DEQX.</p>
             </div>
             <label class="radio"><input type="radio" name="play" value="self"> I'll play the file myself (any player)</label>
             <p id="self-help" class="note" hidden><a id="download" href="#" download>Download the sweep</a>. Press the

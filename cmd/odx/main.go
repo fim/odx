@@ -119,8 +119,9 @@ const usage = `usage: odx [--gateway URL] [--json] <command> [args]
   music [PATH]                  list the music folder (serve --music-dir, default ~/Music)
   streamer [status]             the gateway as a network player: what plays, the output, the front ends
   streamer output wired DEVICE | wireless | none
-                                where it plays: a CoreAudio device on this Mac (the DEQX's USB input), or a stream
-                                the DEQX's own streamer fetches; the DEQX's input is yours to switch (odx source)
+                                where it plays: an audio device of the gateway's computer (the DEQX's USB input),
+                                or a stream the DEQX's own streamer fetches; the DEQX's input is yours to switch
+                                (odx source)
   streamer test [pink|sine] [SECONDS] | streamer stop
                                 a quiet test signal (−30 dBFS) through the chosen output, to check it end to end
   streamer volume fixed|down    what a controller's volume does: nothing, or attenuate (never louder)
@@ -1378,12 +1379,12 @@ func serve(args []string, stderr io.Writer) int {
 	liveDump := fl.String("live-dump", os.Getenv("ODX_LIVE_DUMP"), "directory where each live measurement of a network player's music leaves what it was given (the recording and the reference, raw float32, five minutes at most), for working out a bad run (env ODX_LIVE_DUMP); empty: nothing is kept")
 	restoreIdleEnv, restoreIdleErr := envDuration("ODX_RESTORE_IDLE", os.Getenv)
 	restoreIdle := fl.Duration("restore-idle", restoreIdleEnv, "how long a measurement run may stay silent before the gateway puts its restore point back by itself (env ODX_RESTORE_IDLE); 0: the default, 3m; negative: never, the point is only offered")
-	compareKeyKind := fl.String("compare-key", defaultCompareKey(runtime.GOOS), `how --compare-store is protected: "keychain" (AES-256-GCM, its key in the login keychain; macOS) or "plain" (JSON, mode 0600; only where there is no keychain)`)
+	compareKeyKind := fl.String("compare-key", defaultCompareKey(runtime.GOOS), `how --compare-store is protected: "keychain" (AES-256-GCM, its key in the login keychain; macOS only, and the only choice there) or "plain" (JSON, mode 0600; everywhere else, Linux included)`)
 	writesArg := fl.String("writes", "none", "the classes of writes to the unit and its streamer the gateway makes: none (read-only), all, or a comma list of "+
 		"level,stream,tone,profile,measure (docs/DESIGN.md, \"Write classes\"; env ODX_WRITES)")
 	mcpArg := fl.String("mcp", "read", "MCP at /mcp: off, read (read-only tools) or full (also the write tools of the classes --writes allows)")
 	musicDir := fl.String("music-dir", envOr("ODX_MUSIC", defaultMusicDir()), "the folder of music the streamer may play (live measurement); empty disables")
-	ffmpegPath := fl.String("ffmpeg", envOr("ODX_FFMPEG", ""), "ffmpeg to decode music and record the microphone (default: PATH, then /opt/homebrew/bin, /usr/local/bin)")
+	ffmpegPath := fl.String("ffmpeg", envOr("ODX_FFMPEG", ""), "ffmpeg to decode music and record the microphone (default: the one on PATH, then /opt/homebrew/bin, /usr/local/bin)")
 	captureDevice := fl.String("capture-device", envOr("ODX_CAPTURE_DEVICE", "umik"), "a piece of the microphone's input name, for automatic and live measurements")
 	maxNoise := fl.Float64("max-noise", -25, "highest Master volume in dB for pink noise and tones through the streamer; never above --max-volume (left unset, it follows a lower one down)")
 	playbackHold := fl.Bool("playback-hold", os.Getenv("ODX_PLAYBACK_HOLD") == "1", "hold the unit's volume while the streamer starts music the gateway plays with no level of its own (docs/STREAMER.md, Safety): off until proven on the unit")
@@ -1433,6 +1434,9 @@ func serve(args []string, stderr io.Writer) int {
 			fmt.Fprintf(stderr, "odx: %s %s must not be inside --data-dir %s\n", name, path, *dataDir)
 			return 2
 		}
+	}
+	if err := closeAppDir(runtime.GOOS, appDir()); err != nil {
+		fmt.Fprintf(stderr, "odx: WARNING: %s could not be closed to other users (%v): what the gateway keeps there, the comparisons among it, is only as private as each file's own mode\n", appDir(), err)
 	}
 	fronts, err := parseFrontends(*frontends)
 	if err != nil {
@@ -2023,10 +2027,45 @@ func defaultMusicDir() string {
 	return filepath.Join(home, "Music")
 }
 
-// appDir is the per-user application directory odx keeps its files in (~/Library/Application Support/odx on macOS).
-// Without a user config directory it is relative.
+// appDir is the per-user application directory odx keeps its files in: ~/Library/Application Support/odx on macOS,
+// ~/.local/share/odx on Linux (or under $XDG_DATA_HOME). Without a home directory it is relative.
 func appDir() string {
-	dir, err := os.UserConfigDir()
+	return appDirFor(runtime.GOOS, os.Getenv, os.UserConfigDir, os.UserHomeDir)
+}
+
+// closeAppDir makes the application directory the gateway's user's alone on Linux (mode 0700), making it first if
+// need be. The comparison store there is plain JSON holding the blind secret (see compareKey), and the other stores
+// would make the directory first as one anybody may read. On macOS, where that store is sealed, nothing is made and
+// nothing changed.
+func closeAppDir(goos, dir string) error {
+	if goos != "linux" {
+		return nil
+	}
+	if err := os.MkdirAll(filepath.Dir(dir), 0o755); err != nil {
+		return err
+	}
+	if err := os.Mkdir(dir, 0o700); err != nil && !errors.Is(err, fs.ErrExist) {
+		return err
+	}
+	return os.Chmod(dir, 0o700)
+}
+
+// appDirFor is appDir for a system and its environment. What odx keeps is data (measurements, EQ sets, comparisons,
+// certificates), so on Linux it follows the XDG Base Directory Specification's data directory: $XDG_DATA_HOME when
+// that is an absolute path (the specification has a relative one ignored), else ~/.local/share. Everywhere else it is
+// the directory os.UserConfigDir names, as it has always been on macOS.
+func appDirFor(goos string, getenv func(string) string, configDir, homeDir func() (string, error)) string {
+	if goos == "linux" {
+		if dir := getenv("XDG_DATA_HOME"); filepath.IsAbs(dir) {
+			return filepath.Join(dir, "odx")
+		}
+		home, err := homeDir()
+		if err != nil || home == "" {
+			return "odx-data"
+		}
+		return filepath.Join(home, ".local", "share", "odx")
+	}
+	dir, err := configDir()
 	if err != nil {
 		return "odx-data"
 	}
@@ -2034,7 +2073,8 @@ func appDir() string {
 }
 
 // defaultDataDir is the measurements directory inside the per-user application directory
-// (~/Library/Application Support/odx/measurements on macOS); the other stores sit beside it.
+// (~/Library/Application Support/odx/measurements on macOS, ~/.local/share/odx/measurements on Linux); the other
+// stores sit beside it.
 func defaultDataDir() string {
 	return filepath.Join(appDir(), "measurements")
 }
@@ -2071,6 +2111,9 @@ func defaultCompareKey(goos string) string {
 // compareKey is the key --compare-key names: the login keychain's (service odx, account compare-key), or none for
 // a plain file. Plain
 // is refused on macOS, where the keychain is there: the file holds the blind secret. The keychain is refused elsewhere, where security(1) is not.
+// On Linux that leaves the comparisons as JSON only the gateway's user can read (mode 0600, secret.WriteFileAtomic,
+// in the application directory, which serve closes to other users when it starts: closeAppDir): there is no keyring a service without a desktop session can count on, and a key kept in a
+// file beside the one it locks would protect nothing more than the file's mode already does.
 func compareKey(kind, goos string) (secret.Key, error) {
 	switch kind {
 	case "keychain":

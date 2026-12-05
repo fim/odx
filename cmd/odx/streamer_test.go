@@ -22,7 +22,7 @@ func TestStreamerStatusSaysWhatPlaysWhereAndWhatIsOff(t *testing.T) {
 	}
 	for _, want := range []string{
 		"playing: Miles Davis — So What (squeezebox, Roon) 44.1 kHz 16 bit, 1:23",
-		`output: wired, "DEQX USB" at 48 kHz, resampled by CoreAudio`,
+		`output: wired, "DEQX USB" at 48 kHz, resampled by the system`,
 		"volume from controllers: ignored",
 		"DEQX input: optical1; this output plays into usb",
 		"front end slimproto: ready (Visible to Roon)",

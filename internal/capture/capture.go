@@ -1,6 +1,9 @@
-// Package capture records from a microphone attached to the gateway's Mac (the UMIK-1), through ffmpeg's
-// avfoundation input: list the devices, pick one by a piece of its name, and read its samples as a stream or a
-// fixed-length recording. Behind the Source interface, so the gateway's tests use Fake instead of a microphone.
+// Package capture records from a microphone attached to the computer the gateway runs on (the UMIK-1), through
+// ffmpeg: list the devices, pick one by a piece of its name, and read its samples as a stream or a fixed-length
+// recording. Behind the Source interface, so the gateway's tests use Fake instead of a microphone.
+//
+// How ffmpeg reaches a microphone is the system's: avfoundation on macOS (avfoundation.go), ALSA on Linux (alsa.go).
+// Neither file is built for its system alone, so each is tested wherever the tests run.
 //
 // macOS grants microphone access per process. ffmpeg is a child of the gateway, so the permission that counts is
 // the one macOS attributes to the gateway (the "responsible" process): for the launchd agent, the odx binary; run
@@ -18,7 +21,7 @@ import (
 	"io"
 	"math"
 	"os/exec"
-	"regexp"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -30,21 +33,46 @@ import (
 
 var (
 	// ErrNoFFmpeg: there is no ffmpeg to capture with.
-	ErrNoFFmpeg = errors.New("ffmpeg is not installed (brew install ffmpeg), or not where the gateway looks (--ffmpeg)")
+	ErrNoFFmpeg = errors.New("ffmpeg is not installed (" + media.InstallFFmpeg(runtime.GOOS) + "), or not where the gateway looks (--ffmpeg)")
 	// ErrNoDevice: no input device matches the name asked for (the microphone is not plugged in).
 	ErrNoDevice = errors.New("no such input device")
-	// ErrPermission: avfoundation refused the device, which is what macOS does to a process without microphone
-	// permission (it can also mean the device is held exclusively by another app).
+	// ErrPermission: the system refused the device. On macOS that is what avfoundation says for a process without
+	// microphone permission (or a device another app holds exclusively); on Linux, ALSA's "busy" (another program
+	// records from it) and "permission denied" (the gateway's user may not use sound devices).
 	ErrPermission = errors.New("the microphone could not be opened")
 	// ErrSilent: the device delivers exact digital zeros, which a real microphone never does: macOS hands a process
-	// without microphone permission silence instead of an error.
+	// without microphone permission silence instead of an error, and a muted capture switch does it anywhere.
 	ErrSilent = errors.New("the microphone delivers digital silence")
+	// ErrUnsupported: recording a microphone attached to the gateway's computer is not built for this system.
+	ErrUnsupported = errors.New("recording from a microphone on the gateway's computer is not built for this system")
 )
 
-// permissionHelp says what to do about ErrSilent and ErrPermission.
+// permissionHelp says what to do about ErrSilent and ErrPermission on macOS.
 const permissionHelp = "macOS gives microphone access per app: grant it in System Settings › Privacy & Security › Microphone " +
 	"to the process running the gateway (Terminal when run by hand; for the launchd agent see docs/GUIDE.md, " +
 	"\"Troubleshooting\"), and check the input's volume in Audio MIDI Setup is not at zero"
+
+// What to do about ErrPermission and ErrSilent on Linux, where there is no permission to grant per program.
+const (
+	alsaOpenHelp = "on Linux the gateway records from the ALSA device itself, which one program at a time can open: " +
+		"stop another program that is recording from the microphone (PipeWire and PulseAudio let go of one nothing " +
+		"records from), and make sure the user the gateway runs as may use sound devices (on many systems: add it to " +
+		"the audio group; a service takes that up only when the user's service manager starts again, so reboot, or " +
+		"sudo systemctl restart user@$(id -u).service and then systemctl --user restart odx)"
+	alsaSilenceHelp = "on Linux that is usually the microphone's capture switch or level: unmute it and raise it " +
+		"(alsamixer: F6 chooses the card, F4 shows capture), and check that the channel recorded is one the microphone has"
+)
+
+// silenceHelp says what to do about ErrSilent on the system goos.
+func silenceHelp(goos string) string {
+	switch goos {
+	case "darwin":
+		return permissionHelp
+	case "linux":
+		return alsaSilenceHelp
+	}
+	return "check that the input is not muted and its level is not at zero"
+}
 
 // FindFFmpeg is media.FindFFmpeg, mapped to this package's error.
 func FindFFmpeg(explicit string) (string, error) {
@@ -55,10 +83,14 @@ func FindFFmpeg(explicit string) (string, error) {
 	return p, nil
 }
 
-// Device is an audio input as avfoundation lists it.
+// Device is an audio input as the system lists it.
 type Device struct {
+	// Index is the device's place in the list now: on macOS, what avfoundation records from.
 	Index int    `json:"index"`
 	Name  string `json:"name"`
+	// Input is the device's name to ffmpeg where the index is not it: on Linux, the ALSA device
+	// ("plughw:CARD=U18dB,DEV=0").
+	Input string `json:"-"`
 }
 
 // Spec says what to record.
@@ -145,14 +177,14 @@ func (r *Recording) RMSDBFS() float64 {
 	return 10 * math.Log10(math.Max(s/math.Max(1, float64(len(r.Samples))), 1e-24))
 }
 
-// CheckSilence refuses samples that are all exact zeros (ErrSilent).
+// CheckSilence refuses samples that are all exact zeros (ErrSilent), with what to do about it on this system.
 func CheckSilence(x []float64) error {
 	for _, v := range x {
 		if v != 0 {
 			return nil
 		}
 	}
-	return fmt.Errorf("%w: %s", ErrSilent, permissionHelp)
+	return fmt.Errorf("%w: %s", ErrSilent, silenceHelp(runtime.GOOS))
 }
 
 // Record records seconds from src. A recording of nothing but zeros is refused (ErrSilent).
@@ -209,61 +241,64 @@ func Pick(ds []Device, name string) (Device, error) {
 	return Device{}, fmt.Errorf("capture: %q fits %d inputs (%s); give more of the name", name, len(hits), strings.Join(names, ", "))
 }
 
-var deviceLine = regexp.MustCompile(`\]\s*\[(\d+)\]\s+(.+?)\s*$`)
-
-// ParseDevices reads the audio inputs from ffmpeg's "-f avfoundation -list_devices true" output.
-func ParseDevices(stderr string) []Device {
-	var out []Device
-	audio := false
-	for _, line := range strings.Split(stderr, "\n") {
-		switch {
-		case strings.Contains(line, "AVFoundation audio devices"):
-			audio = true
-			continue
-		case strings.Contains(line, "AVFoundation video devices"):
-			audio = false
-			continue
-		}
-		if !audio {
-			continue
-		}
-		if m := deviceLine.FindStringSubmatch(line); m != nil {
-			i, _ := strconv.Atoi(m[1])
-			out = append(out, Device{Index: i, Name: m[2]})
-		}
-	}
-	return out
-}
-
-// FFmpeg records through ffmpeg's avfoundation input.
+// FFmpeg records through ffmpeg, from the audio inputs of the system it runs on.
 type FFmpeg struct {
 	Bin string // ffmpeg's path; empty means there is none
+	// OS is the system whose inputs these are, as runtime.GOOS names it; empty is the one this runs on. The tests
+	// name the other one.
+	OS string
+	// ALSARoot is where Linux lists its sound cards; empty is /proc/asound.
+	ALSARoot string
+}
+
+// system is how ffmpeg reaches the microphones of one operating system.
+type system interface {
+	// devices lists the audio inputs.
+	devices(ctx context.Context, f *FFmpeg) ([]Device, error)
+	// input is ffmpeg's arguments that make d its input, for a recording to spec.
+	input(f *FFmpeg, d Device, spec Spec) ([]string, error)
+	// refused reports whether what ffmpeg said means the system would not let it open the device, and what to do.
+	refused(stderr string) (help string, is bool)
+}
+
+// system is the one f records on.
+func (f *FFmpeg) system() (system, error) {
+	goos := f.OS
+	if goos == "" {
+		goos = runtime.GOOS
+	}
+	switch goos {
+	case "darwin":
+		return avfoundation{}, nil
+	case "linux":
+		return alsaInput{}, nil
+	}
+	return nil, fmt.Errorf("%w (%s; it is for macOS and Linux). A microphone on the device showing the page can be used instead", ErrUnsupported, goos)
 }
 
 // Devices lists the audio inputs.
 func (f *FFmpeg) Devices(ctx context.Context) ([]Device, error) {
+	sys, err := f.system()
+	if err != nil {
+		return nil, err
+	}
 	if f.Bin == "" {
 		return nil, ErrNoFFmpeg
 	}
-	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, f.Bin, "-hide_banner", "-nostdin", "-f", "avfoundation", "-list_devices", "true", "-i", "")
-	var stderr bytes.Buffer
-	cmd.Stderr = &stderr
-	err := cmd.Run() // ffmpeg exits 1 after listing: the empty input does not open
-	if ee := (*exec.ExitError)(nil); err != nil && !errors.As(err, &ee) {
-		return nil, fmt.Errorf("%w: %v", ErrNoFFmpeg, err)
-	}
-	if !strings.Contains(stderr.String(), "AVFoundation audio devices") {
-		return nil, fmt.Errorf("capture: ffmpeg did not list devices: %s", strings.TrimSpace(stderr.String()))
-	}
-	return ParseDevices(stderr.String()), nil
+	return sys.devices(ctx, f)
 }
 
 // Open starts ffmpeg recording the device spec names.
 func (f *FFmpeg) Open(ctx context.Context, spec Spec) (Stream, error) {
 	if err := spec.Check(); err != nil {
 		return nil, err
+	}
+	sys, err := f.system()
+	if err != nil {
+		return nil, err
+	}
+	if f.Bin == "" {
+		return nil, ErrNoFFmpeg
 	}
 	var d Device
 	if spec.Known != nil {
@@ -281,7 +316,11 @@ func (f *FFmpeg) Open(ctx context.Context, spec Spec) (Stream, error) {
 	if spec.Bits == 32 {
 		format = "f32le"
 	}
-	args := []string{"-hide_banner", "-nostdin", "-loglevel", "error", "-f", "avfoundation", "-i", ":" + strconv.Itoa(d.Index)}
+	in, err := sys.input(f, d, spec)
+	if err != nil {
+		return nil, err
+	}
+	args := append([]string{"-hide_banner", "-nostdin", "-loglevel", "error"}, in...)
 	if spec.Channel >= 0 {
 		args = append(args, "-af", fmt.Sprintf("pan=mono|c0=c%d", spec.Channel))
 	}
@@ -290,7 +329,7 @@ func (f *FFmpeg) Open(ctx context.Context, spec Spec) (Stream, error) {
 	// After Close kills ffmpeg, Wait gives up on its pipes after this long, even if something it started still holds
 	// them.
 	cmd.WaitDelay = 2 * time.Second
-	s := &ffStream{cmd: cmd, rate: spec.Rate, bits: spec.Bits, dev: d}
+	s := &ffStream{cmd: cmd, rate: spec.Rate, bits: spec.Bits, dev: d, sys: sys}
 	cmd.Stderr = &s.stderr
 	out, err := cmd.StdoutPipe()
 	if err != nil {
@@ -312,6 +351,7 @@ type ffStream struct {
 	rate   int
 	bits   int
 	dev    Device
+	sys    system
 
 	once   sync.Once
 	closed atomic.Bool // Close was called: the end of the output is the end of the stream, not a failure
@@ -377,10 +417,10 @@ func (s *ffStream) Read(p []float64) (int, error) {
 func (s *ffStream) failure(err error) error {
 	werr := s.wait()
 	msg := strings.TrimSpace(s.stderr.String())
+	help, refused := s.sys.refused(msg)
 	switch {
-	case strings.Contains(msg, "Failed to create AV capture input device") || strings.Contains(msg, "not authorized") ||
-		strings.Contains(strings.ToLower(msg), "permission"):
-		return fmt.Errorf("%w (%s): %s", ErrPermission, msg, permissionHelp)
+	case refused:
+		return fmt.Errorf("%w (%s): %s", ErrPermission, msg, help)
 	case msg != "":
 		return fmt.Errorf("capture: ffmpeg: %s", msg)
 	case werr != nil:

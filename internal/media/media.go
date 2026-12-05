@@ -1,4 +1,4 @@
-// Package media finds and decodes the music the gateway plays through the streamer: a folder on this Mac (the
+// Package media finds and decodes the music the gateway plays through the streamer: a folder on this computer (the
 // library), listed without ever leaving it, and decoded by ffmpeg (any format) or natively (a 48 kHz WAV) into the
 // stereo float samples the live measurement compares the microphone against. It also writes WAV files for the
 // streamer to fetch.
@@ -18,6 +18,7 @@ import (
 	"os/exec"
 	"path"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"time"
@@ -33,7 +34,7 @@ const MaxSeconds = 15 * 60
 
 var (
 	// ErrNoFFmpeg: the file needs ffmpeg to decode, and there is none.
-	ErrNoFFmpeg = errors.New("ffmpeg is not installed (brew install ffmpeg), or not where the gateway looks")
+	ErrNoFFmpeg = errors.New("ffmpeg is not installed (" + InstallFFmpeg(runtime.GOOS) + "), or not where the gateway looks")
 	// ErrBadPath: a path that is absolute, climbs out of the library, or goes through a link that leads out of it.
 	ErrBadPath = errors.New("not a path inside the music folder")
 	// ErrNotFound: no such file or folder in the library.
@@ -45,8 +46,21 @@ var (
 // AudioExts are the file types the library lists, lower case with the dot.
 var AudioExts = []string{".wav", ".flac", ".mp3", ".m4a", ".aac", ".aif", ".aiff", ".alac", ".ogg", ".opus", ".wv", ".ape", ".dsf"}
 
+// InstallFFmpeg is how ffmpeg is installed on the system goos (as runtime.GOOS names it), for a message that says it
+// is missing.
+func InstallFFmpeg(goos string) string {
+	switch goos {
+	case "darwin":
+		return "brew install ffmpeg"
+	case "linux":
+		return "install your distribution's ffmpeg package, e.g. sudo apt install ffmpeg"
+	}
+	return "install ffmpeg"
+}
+
 // FindFFmpeg returns the ffmpeg to run: explicit if given (it must exist), else the one on PATH, else Homebrew's
-// usual places. A launchd agent's PATH does not include /opt/homebrew/bin, hence the fallbacks.
+// usual places. A launchd agent's PATH does not include /opt/homebrew/bin, hence the fallbacks (on Linux a package's
+// ffmpeg is in /usr/bin, which a systemd service's PATH has).
 func FindFFmpeg(explicit string) (string, error) {
 	if explicit != "" {
 		if st, err := os.Stat(explicit); err != nil || st.IsDir() {

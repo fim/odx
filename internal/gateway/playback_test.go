@@ -407,9 +407,10 @@ func TestCaptureDevicesAndTest(t *testing.T) {
 	if out["host"] != "Alex's Mac mini" {
 		t.Fatalf("host %v, want the gateway computer's name", out["host"])
 	}
-	r.mic.Fill = nil // silence: what macOS gives a process without microphone permission
+	r.mic.Fill = nil // silence: what macOS gives a process without microphone permission, and a muted input anywhere
 	code, out := r.do("POST", "/api/capture/test", `{"seconds":0.5}`)
-	if code != 503 || !strings.Contains(fmt.Sprint(out["error"]), "Microphone") {
+	// The error says what it is and goes on to what to do about it, which is the system's (internal/capture).
+	if code != 503 || !strings.Contains(fmt.Sprint(out["error"]), "digital silence: ") {
 		t.Fatalf("silent capture: %d %v", code, out)
 	}
 	h := start(t)

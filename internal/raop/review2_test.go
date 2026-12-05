@@ -75,7 +75,14 @@ func TestASenderWhoseEveryPacketIsRefusedIsDisconnected(t *testing.T) {
 		t.Fatalf("the connection was closed after %d refused packets and then audio", maxRefusedRun-1)
 	}
 	for i := 0; i < maxRefusedRun+10; i++ {
-		sn.send(sn.next(noEnd))
+		// Not sn.send: once the server has hung up its audio port is closed, and Linux then refuses the sender's
+		// next packets ("connection refused", from the ICMP answer to the one before), which is what is waited for.
+		if _, err := sn.audio.Write(sn.next(noEnd)); err != nil {
+			if i < maxRefusedRun {
+				t.Fatalf("packet %d of the run: %v", i, err)
+			}
+			break
+		}
 		if i%16 == 15 {
 			time.Sleep(time.Millisecond)
 		}

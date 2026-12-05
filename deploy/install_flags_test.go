@@ -23,6 +23,7 @@ func write(t *testing.T, path, content string) {
 // programArguments reads a plist's ProgramArguments (and checks its label) with plutil.
 func programArguments(t *testing.T, path, label string) []string {
 	t.Helper()
+	needsMac(t)
 	out, err := exec.Command("/usr/bin/plutil", "-convert", "json", "-o", "-", path).Output()
 	if err != nil {
 		t.Fatalf("plutil %s: %v", path, err)

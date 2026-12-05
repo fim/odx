@@ -1,6 +1,6 @@
 // Package streamer is the gateway as a network player: protocol front ends (Squeezebox/SlimProto for Roon and Lyrion,
 // a UPnP renderer, AirPlay, Spotify Connect) hand decoded audio to one Hub, which keeps a copy as the reference for
-// live measurement and plays it to the DEQX through the selected Output: wired (a CoreAudio device on this Mac, such
+// live measurement and plays it to the DEQX through the selected Output: wired (an audio device of this computer, such
 // as the DEQX's USB input) or wireless (an endless HTTP stream the DEQX's own streamer plays).
 //
 // This file is the contract the front ends and the hub are built against (docs/STREAMER.md has the design). Audio

@@ -230,15 +230,16 @@ func closedLoopTools() []toolDef {
 				return call(ctx, g, http.MethodGet, "/api/music"+query("path", in.Path), nil)
 			}),
 		def("odx_capture_devices", "List microphone inputs",
-			"The audio inputs the gateway's Mac has (through ffmpeg's avfoundation), and which one the gateway records "+
+			"The audio inputs of the computer the gateway runs on (macOS: ffmpeg's avfoundation; Linux: ALSA), and which one the gateway records "+
 				"from (by a piece of its name, default umik), or why none matches. Read-only.",
 			readOnly, nil, func(ctx context.Context, g *gateway, _ none) (*mcp.CallToolResult, error) {
 				return call(ctx, g, http.MethodGet, "/api/capture/devices", nil)
 			}),
 		def("odx_capture_test", "Test the microphone",
 			"Records a moment from the gateway's microphone and reports its peak and RMS level: the check that ffmpeg "+
-				"runs, the microphone is plugged in and macOS lets the gateway hear it (digital silence means the "+
-				"permission is missing; the error says how to grant it). Nothing is stored and the DEQX is not touched.",
+				"runs, the microphone is plugged in and the system lets the gateway hear it (digital silence means it "+
+				"does not: on macOS the microphone permission is missing, on Linux the input is muted; the error says what "+
+				"to do). Nothing is stored and the DEQX is not touched.",
 			readOnly, props(map[string][]func(*jsonschema.Schema){"seconds": {rng(0.5, 5)}}),
 			func(ctx context.Context, g *gateway, in captureTest) (*mcp.CallToolResult, error) {
 				b := map[string]any{}

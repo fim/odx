@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"net"
 	"syscall"
+
+	"github.com/fim/odx/internal/netx"
 )
 
 // setMulticastInterface makes c send its multicast datagrams out of the interface that has address ip (binding to
@@ -64,18 +66,7 @@ func rejoin(c *net.UDPConn, group, ip net.IP) error {
 // (2026-11-13) while a socket made this way, as the AirPlay responder's is, does; it also leaves loopback on, so a
 // control point on this machine (Roon's Core runs on the gateway's Mac) is heard.
 func listenGroup(group *net.UDPAddr, ip net.IP) (*net.UDPConn, error) {
-	lc := net.ListenConfig{Control: func(_, _ string, c syscall.RawConn) error {
-		var serr error
-		err := c.Control(func(fd uintptr) {
-			if serr = syscall.SetsockoptInt(int(fd), syscall.SOL_SOCKET, syscall.SO_REUSEADDR, 1); serr == nil {
-				serr = syscall.SetsockoptInt(int(fd), syscall.SOL_SOCKET, syscall.SO_REUSEPORT, 1)
-			}
-		})
-		if err != nil {
-			return err
-		}
-		return serr
-	}}
+	lc := net.ListenConfig{Control: netx.SharePort}
 	pc, err := lc.ListenPacket(context.Background(), "udp4", fmt.Sprintf(":%d", group.Port))
 	if err != nil {
 		return nil, err

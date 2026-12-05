@@ -15,19 +15,26 @@ import (
 	"time"
 )
 
-// Device is a CoreAudio output device.
+// Device is an audio output device of the computer the gateway runs on: a CoreAudio device on macOS, an ALSA one on
+// Linux.
 type Device struct {
 	// Name as the system shows it; when two devices share one, the later ones get " (2)", " (3)" so each can be
 	// chosen.
 	Name string `json:"name"`
-	ID   string `json:"id"` // CoreAudio's UID: stable across restarts and re-plugging
-	// Index is the device's place in ffmpeg's list now (it changes as devices come and go).
+	// ID stays across restarts and re-plugging: CoreAudio's UID, or the device's ALSA name
+	// ("plughw:CARD=DAC,DEV=0").
+	ID string `json:"id"`
+	// Index is the device's place in the list now (it changes as devices come and go).
 	Index int `json:"-"`
-	// Rate is the rate the device runs at now (its nominal sample rate), 0 when unknown.
+	// Rate is the rate the device runs at now, 0 when unknown: on macOS its nominal sample rate; on Linux what the
+	// kernel says while something has it open, and unknown otherwise.
 	Rate int `json:"-"`
+	// Bits is how many bits the device's samples hold now, 0 when unknown (always on macOS).
+	Bits int `json:"-"`
 }
 
-// WiredBackend plays PCM to a CoreAudio device: ffmpeg in the gateway, a fake in tests.
+// WiredBackend plays PCM to an output device of this computer: ffmpeg (macOS) or aplay (Linux) in the gateway, a
+// fake in tests.
 type WiredBackend interface {
 	// Devices lists the output devices now.
 	Devices(ctx context.Context) ([]Device, error)
@@ -43,14 +50,24 @@ type WiredState struct {
 	Device    string   `json:"device"`
 	Error     string   `json:"error"`
 	// Rate is the rate the chosen device runs at now (0: unknown). Resampled: the track playing is at another
-	// rate, so CoreAudio converts it (see docs/STREAMER.md: ffmpeg's audiotoolbox output never changes a device's
-	// rate).
+	// rate, so the system converts it (see docs/STREAMER.md: on macOS ffmpeg's audiotoolbox output never changes a
+	// device's rate; on Linux ALSA converts for a device that cannot do the track's).
 	Rate      int   `json:"rate"`
 	Resampled bool  `json:"resampled"`
 	DelayMs   int64 `json:"delayMs"`
+	// Bits is how many bits the chosen device's samples hold now, where the system says (Linux, while it plays): a
+	// track with more loses the rest on the way. Left out when unknown.
+	Bits int `json:"bits,omitempty"`
 }
 
-// Wired is the wired Output: a CoreAudio device on this Mac, chosen by name. It never picks a device itself: until
+// Whole reports whether a track in format f reaches the device as its own samples, as far as this state can tell: the
+// device runs at the track's rate (unknown is no), and its samples hold the track's bits (where the system does not
+// say how many, as macOS never does, that part is taken on trust as it always was).
+func (s WiredState) Whole(f Format) bool {
+	return s.Rate != 0 && !s.Resampled && (s.Bits == 0 || f.Bits <= s.Bits)
+}
+
+// Wired is the wired Output: an audio device of this computer, chosen by name. It never picks a device itself: until
 // one is chosen (and while the chosen one is not connected) it is unavailable and Start fails.
 type Wired struct {
 	backend WiredBackend
@@ -62,7 +79,16 @@ type Wired struct {
 	refreshed time.Time
 	w         io.WriteCloser
 	f         Format
-	devRate   int // the device's rate when the output started
+	devRate   int // the device's rate when the output started, where the listing gave the one it is set to; else 0
+}
+
+// liveRates reports whether b lists a device with what it is doing now, for whoever has it open (ALSA, which says so
+// with a LiveRates method), not with the rate it is set to (CoreAudio's nominal rate). A live rate from before the
+// output opened the device is another program's, and one from after it is the output's own, as soon as the kernel
+// has it.
+func liveRates(b WiredBackend) bool {
+	l, ok := b.(interface{ LiveRates() bool })
+	return ok && l.LiveRates()
 }
 
 // deviceListAge is how long a device listing is reused for the state (Start always lists afresh).
@@ -129,6 +155,13 @@ func (w *Wired) State(ctx context.Context) WiredState {
 	w.mu.Lock()
 	chosen, playing, f, devRate := w.device, w.w != nil, w.f, w.devRate
 	w.mu.Unlock()
+	if playing && err == nil && liveRates(w.backend) {
+		// The player opens the device a moment after it starts: until the kernel says what the device runs at, a
+		// listing that does not know is not kept.
+		if d, ok := PickDevice(ds, chosen); ok && d.Rate == 0 {
+			ds, err = w.list(ctx, true)
+		}
+	}
 	st := WiredState{Devices: ds, Device: chosen}
 	if st.Devices == nil {
 		st.Devices = []Device{}
@@ -144,13 +177,15 @@ func (w *Wired) State(ctx context.Context) WiredState {
 			st.Error = fmt.Sprintf("the output device %q is not connected", chosen)
 			break
 		}
-		st.Available, st.Device, st.Rate = true, d.Name, d.Rate
+		st.Available, st.Device, st.Rate, st.Bits = true, d.Name, d.Rate, d.Bits
 	}
 	if playing {
+		// The rate the device ran at when the output started, where it was known then (macOS); else the one it is
+		// listed with now, which is where Linux first knows it.
 		if devRate != 0 {
 			st.Rate = devRate
 		}
-		st.Resampled = devRate != 0 && devRate != f.Rate
+		st.Resampled = st.Rate != 0 && st.Rate != f.Rate
 		st.DelayMs = w.Delay().Milliseconds()
 	}
 	return st
@@ -176,6 +211,11 @@ func (w *Wired) Start(f Format) error {
 	w.mu.Lock()
 	old := w.w
 	w.w, w.f, w.devRate = wc, f, d.Rate
+	if liveRates(w.backend) {
+		// What the device was listed with was from before it was opened for this stream: not kept, and the listing
+		// is read again at the next State, not when it has grown old.
+		w.devRate, w.refreshed = 0, time.Time{}
+	}
 	w.mu.Unlock()
 	if old != nil {
 		_ = old.Close()
@@ -193,7 +233,8 @@ func (w *Wired) Write(p []byte) (int, error) {
 	return wc.Write(p)
 }
 
-// wiredPipeBytes is what the pipe to ffmpeg holds (macOS grows a pipe to 64 KiB under a writer that fills it), and
+// wiredPipeBytes is what the pipe to ffmpeg holds (macOS grows a pipe to 64 KiB under a writer that fills it, and
+// Linux makes one that size), and
 // wiredQueueFrames what ffmpeg's audiotoolbox output queues: two buffers of one packet each, a raw PCM packet being
 // at most 1024 frames. wiredDeviceDelay is a typical USB device's own latency. None of this is measured (the gateway
 // cannot hear its output): it is the best the output knows.
@@ -203,7 +244,8 @@ const (
 	wiredDeviceDelay = 20 * time.Millisecond
 )
 
-// Delay is an estimate from the buffers between the hub and the device, not a measurement.
+// Delay is an estimate from the buffers between the hub and the device, not a measurement: the pipe, what the
+// backend's player queues (its own figure where it has one, else ffmpeg's audiotoolbox queue) and the device.
 func (w *Wired) Delay() time.Duration {
 	w.mu.Lock()
 	rate := w.f.Rate
@@ -211,8 +253,12 @@ func (w *Wired) Delay() time.Duration {
 	if rate == 0 {
 		return 0
 	}
-	frames := wiredPipeBytes/8 + wiredQueueFrames
-	return time.Duration(frames)*time.Second/time.Duration(rate) + wiredDeviceDelay
+	frames := func(n int) time.Duration { return time.Duration(n) * time.Second / time.Duration(rate) }
+	queue := frames(wiredQueueFrames)
+	if q, ok := w.backend.(interface{ Queue() time.Duration }); ok {
+		queue = q.Queue()
+	}
+	return frames(wiredPipeBytes/8) + queue + wiredDeviceDelay
 }
 
 func (w *Wired) Stop() error {
@@ -228,7 +274,7 @@ func (w *Wired) Stop() error {
 
 // ---- ffmpeg ----
 
-// FFmpegWired is the WiredBackend the gateway uses: ffmpeg's audiotoolbox output.
+// FFmpegWired is the WiredBackend the gateway uses on macOS: ffmpeg's audiotoolbox output.
 //
 // What that output does and does not do (read from libavdevice/audiotoolbox.m, FFmpeg 9.0): it opens an AudioQueue
 // in the stream's own format on the device chosen by index, and never sets the device's sample rate, never takes
@@ -354,6 +400,15 @@ func (f *FFmpegWired) Open(d Device, fm Format) (io.WriteCloser, error) {
 	cmd := exec.Command(f.Bin, "-hide_banner", "-nostdin", "-loglevel", "error",
 		"-f", "s32le", "-ar", strconv.Itoa(fm.Rate), "-ac", "2", "-i", "pipe:0",
 		"-c:a", "pcm_s32le", "-f", "audiotoolbox", "-audio_device_index", strconv.Itoa(d.Index), "-")
+	c, err := startWiredChild(cmd)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %v", ErrNoFFmpeg, err)
+	}
+	return c, nil
+}
+
+// startWiredChild starts cmd, a player that plays what it reads on its standard input.
+func startWiredChild(cmd *exec.Cmd) (*wiredChild, error) {
 	cmd.WaitDelay = 2 * time.Second
 	c := &wiredChild{cmd: cmd, exited: make(chan struct{})}
 	cmd.Stderr = &c.stderr
@@ -362,14 +417,14 @@ func (f *FFmpegWired) Open(d Device, fm Format) (io.WriteCloser, error) {
 		return nil, err
 	}
 	if err := cmd.Start(); err != nil {
-		return nil, fmt.Errorf("%w: %v", ErrNoFFmpeg, err)
+		return nil, err
 	}
 	c.stdin = stdin
 	go func() { c.err = cmd.Wait(); close(c.exited) }()
 	return c, nil
 }
 
-// wiredChild is ffmpeg playing to a device.
+// wiredChild is a player (ffmpeg, aplay) playing to a device.
 type wiredChild struct {
 	cmd    *exec.Cmd
 	stdin  io.WriteCloser

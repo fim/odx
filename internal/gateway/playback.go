@@ -1238,7 +1238,8 @@ func (g *Gateway) captureSpec(device string) capture.Spec {
 
 func captureErr(err error) error {
 	switch {
-	case errors.Is(err, capture.ErrNoDevice), errors.Is(err, capture.ErrNoFFmpeg), errors.Is(err, capture.ErrPermission), errors.Is(err, capture.ErrSilent):
+	case errors.Is(err, capture.ErrNoDevice), errors.Is(err, capture.ErrNoFFmpeg), errors.Is(err, capture.ErrPermission), errors.Is(err, capture.ErrSilent),
+		errors.Is(err, capture.ErrUnsupported):
 		return fmt.Errorf("%w: %v", errUnavailable, err)
 	}
 	return err
@@ -1274,7 +1275,7 @@ func (g *Gateway) hostName() string {
 }
 
 // postCaptureTest records a moment from the microphone and reports its level: the check that ffmpeg runs, the
-// device is there and macOS lets the gateway hear it. {"seconds"?: 0.5–5 (default 1), "device"?}.
+// device is there and the system lets the gateway hear it. {"seconds"?: 0.5–5 (default 1), "device"?}.
 func (g *Gateway) postCaptureTest(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Seconds float64 `json:"seconds"`

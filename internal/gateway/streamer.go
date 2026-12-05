@@ -13,6 +13,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -45,7 +46,7 @@ type StreamerConfig struct {
 	Name string
 	// DataDir is where front ends keep their state; empty: nowhere (they keep it in memory, or say they cannot).
 	DataDir string
-	// Wired replaces ffmpeg's CoreAudio output (tests).
+	// Wired replaces the system's wired output (tests).
 	Wired streamer.WiredBackend
 	// FLAC replaces ffmpeg's FLAC encoder (tests).
 	FLAC streamer.Encoder
@@ -126,7 +127,7 @@ func (g *Gateway) initStreamer() {
 	s.dec = &streamer.FFmpegDecoder{Bin: sc.FFmpeg}
 	wb := sc.Wired
 	if wb == nil {
-		wb = &streamer.FFmpegWired{Bin: sc.FFmpeg}
+		wb = streamer.SystemWired(runtime.GOOS, sc.FFmpeg)
 	}
 	s.wired = streamer.NewWired(wb)
 	wc := sc.Wireless
@@ -590,8 +591,8 @@ type streamerOutputView struct {
 	Wireless streamer.WirelessState `json:"wireless"`
 	// BitPerfect: what plays reaches the DEQX as its source's own samples: nothing resampled on the way (the wired
 	// device runs at the track's rate), not attenuated here, and no bits dropped (the wireless stream carries 24).
-	// False whenever the gateway cannot tell. On the wired output it still says nothing about other applications'
-	// sound, which CoreAudio mixes in (docs/STREAMER.md).
+	// False whenever the gateway cannot tell. On the wired output on macOS it still says nothing about other
+	// applications' sound, which CoreAudio mixes in (docs/STREAMER.md); on Linux the gateway has the device alone.
 	BitPerfect bool `json:"bitPerfect"`
 	// Processed: a filter audition (audition.go) is convolving the stream on its way to the output.
 	Processed bool `json:"processed"`
@@ -675,7 +676,7 @@ func (g *Gateway) streamerView(ctx context.Context) streamerView {
 		if st.OutputOn && !st.Attenuated && !st.Processed {
 			switch st.Output {
 			case "wired":
-				v.Output.BitPerfect = v.Output.Wired.Rate != 0 && !v.Output.Wired.Resampled
+				v.Output.BitPerfect = v.Output.Wired.Whole(st.Session.Format)
 			case "wireless":
 				v.Output.BitPerfect = st.Session.Format.Bits <= 24
 			}

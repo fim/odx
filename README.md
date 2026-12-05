@@ -27,10 +27,10 @@ odx is closed:
 - `odx serve` listens on every network interface, HTTP on port 7341 and HTTPS on 7342, with no login. Anyone on
   your network can open the UI and read what it shows: the unit's state, its diagnostic logs, and the measurements
   and notes odx has stored. They can also change odx's own stored data (notes, favourites, saved EQ sets, stored
-  measurements), which lives on the Mac and never touches the unit. `--listen 127.0.0.1:7341` keeps it to the Mac
-  itself, and an empty `--tls-listen ""` turns HTTPS off.
+  measurements), which lives on the computer odx runs on and never touches the unit. `--listen 127.0.0.1:7341`
+  keeps it to that computer, and an empty `--tls-listen ""` turns HTTPS off.
 - The MCP endpoint at `/mcp` is on, with read-only tools (`--mcp off` removes it).
-- The Roon extension is on: odx looks for a Roon Core on the same Mac and, if one answers, asks to register as a
+- The Roon extension is on: odx looks for a Roon Core on the same computer and, if one answers, asks to register as a
   read-only extension (`--roon off` disables it).
 
 None of these writes to the unit. Writes, the network player and the wireless output stay off until you ask for
@@ -85,8 +85,8 @@ Keep the files somewhere safe. A deleted profile cannot be undone; an exported o
 - odx offers only specific, checked operations. The unit's file-writing, factory-reset and calibration methods are
   not reachable from it. Calibration stays in DEQX's own setup app.
 - The gateway has no login, so once you allow writes, anyone on your network who opens the UI can use them. Other
-  web pages cannot: writes must come from the gateway's own page, opened by IP address, `localhost` or this Mac's
-  `.local` name (add other names with `--allowed-host`).
+  web pages cannot: writes must come from the gateway's own page, opened by IP address, `localhost` or this
+  computer's `.local` name (add other names with `--allowed-host`).
 - The unit's own streamer sets the unit's volume when it starts playing. odx guards against that, and its wireless
   output stays off until you pass `--wireless-out`. Details: [docs/STREAMER.md](docs/STREAMER.md), "Safety".
 - This is young software that talks to firmware with no published interface. Keep the volume low when you try
@@ -120,17 +120,45 @@ read-only gateway, read its proposal, then allow the one class the change needs.
 
 ## Requirements
 
-- **macOS.** The installer, the always-on service, the keychain use and the audio capture are macOS-only. Nothing
-  else has been tried.
+- **macOS or Linux** on a computer near the unit. macOS is where odx has been used. Linux (amd64 and arm64, such as a
+  Raspberry Pi) is supported with a caveat: see "Linux" below.
 - **A DEQX Pre-8** on the same network. odx has been tested on one Pre-8 driving a passive stereo pair on outputs
   2 and 3 (the unit's 3 and 4). The Pre-4 is untested, and so are active multi-way setups.
 - **Go 1.27.2 or newer** to build.
-- **Optional: ffmpeg**, for recording a microphone plugged into the Mac, decoding music files, and the network
-  player (`brew install ffmpeg`). Without it those features say they are unavailable and the rest works.
-- **Optional: go-librespot**, only for Spotify Connect (`brew install go-librespot`). odx runs it as a separate
-  program.
+- **Optional: ffmpeg**, for recording a microphone plugged into the computer, decoding music files, and the network
+  player (macOS: `brew install ffmpeg`; Linux: your distribution's package, e.g. `sudo apt install ffmpeg`). Without
+  it those features say they are unavailable and the rest works.
+- **Optional: go-librespot**, only for Spotify Connect (macOS: `brew install go-librespot`; Linux: a release from
+  [its project](https://github.com/devgianlu/go-librespot), on the `PATH`, such as in `/usr/local/bin`). odx runs
+  it as a separate program.
 - A measurement microphone if you want to measure: the one plugged into the unit, or a USB microphone such as a
   miniDSP UMIK-1.
+
+### Linux
+
+**Linux support is built and unit-tested but has not been run on real Linux hardware against a real unit.** What
+that means exactly:
+
+- odx builds for Linux on amd64 and arm64, and its Go tests pass in a Linux container.
+- The parts that differ from macOS are written from the systems' documentation and tested against stand-ins: the
+  sound cards are read from `/proc/asound` (tested with hand-written files), the microphone is recorded with
+  ffmpeg's ALSA input and the wired output played with `aplay` (tested with stand-in programs; the real ones were
+  only checked to accept the same arguments, on ALSA's `null` device), and the always-on service is a systemd user
+  unit (tested with a stand-in `systemctl`; real systemd was only asked to verify the unit file).
+- Nobody has yet connected it to a Pre-8, recorded a microphone or played to an audio device on Linux. Expect rough
+  edges there, and please report what you find.
+
+What Linux needs beyond the list above:
+
+- **alsa-utils** (`aplay`) for the network player's wired output, and **curl** for `make install`. Both are usually
+  there already.
+- The microphone and the wired output are opened as ALSA devices, directly. While another program (or PipeWire or
+  PulseAudio on its behalf) is using the same device, odx cannot open it and says so.
+- A user that may use sound devices. A logged-in desktop user can. A service on a machine nobody is logged into
+  (a headless Raspberry Pi) usually needs its user in the `audio` group.
+
+What is different from macOS: comparisons are stored as a file only your user can read, not encrypted (there is no
+keychain to hold a key); and the computer is named in the UI by its host name.
 
 ## Install
 
@@ -140,7 +168,7 @@ cd odx
 make build          # builds bin/odx
 ```
 
-That is enough to try it. To have the gateway always running, see "Always on" below.
+That is enough to try it, on macOS and Linux alike. To have the gateway always running, see "Always on" below.
 
 The examples in the documentation write `odx`. Until you install it, that is `./bin/odx`; `make install` puts it
 at `~/.local/bin/odx`.
@@ -151,16 +179,16 @@ at `~/.local/bin/odx`.
 ./bin/odx serve
 ```
 
-Then open <http://localhost:7341> on the same Mac.
+Then open <http://localhost:7341> on the same computer.
 
 - The gateway looks for the unit at `deqxy3.local`, the factory name of a Pre-8's control box, and for its streamer
   at `deqx-gen-4.local`. If yours answer elsewhere, name them: `odx serve --unit 192.0.2.10 --streamer 192.0.2.11`.
 - macOS asks whether `odx` may find devices on your local network. Allow it. Until you do, the gateway cannot reach
-  the unit and logs `no route to host` (System Settings › Privacy & Security › Local Network).
+  the unit and logs `no route to host` (System Settings › Privacy & Security › Local Network). Linux asks nothing.
 - The status strip at the top shows the input, profile, EQ, volume and a connection chip. On a fresh start it also
   shows **Read-only**. You can browse every page; controls that would write are greyed out.
 
-From another device on your network, open `http://<this-mac's-address>:7341`. The command line talks to the same
+From another device on your network, open `http://<this-computer's-address>:7341`. The command line talks to the same
 gateway:
 
 ```
@@ -183,13 +211,19 @@ odx serve --writes level,tone,profile     # also EQ and profiles
 odx serve --writes all --max-volume -20   # everything, with a higher volume ceiling
 ```
 
-**Always on.** `make install` builds `~/.local/bin/odx` and loads a launchd agent (`io.odx.gateway`) that runs
-`odx serve --listen :7341` at login and keeps it running. The log is `~/Library/Logs/odx.log`. The installer
-refuses to restart the gateway while a measurement, comparison or playback is in progress.
+**Always on.** `make install` builds `~/.local/bin/odx` and installs a service that runs
+`odx serve --listen :7341` at login and keeps it running. The installer refuses to restart the gateway while a
+measurement, comparison or playback is in progress.
 
-**The serve-flags file.** Extra arguments for the installed gateway go in
-`~/Library/Application Support/odx/serve-flags`, one argument per line. Blank lines and lines starting with `#` are
-skipped. Run `make install` again after editing it. For example:
+- On macOS the service is a launchd agent (`io.odx.gateway`), and the log is `~/Library/Logs/odx.log`.
+- On Linux it is a systemd user service (`odx.service` in `~/.config/systemd/user`), and the log is the journal:
+  `journalctl --user -u odx`. A user service runs while you are logged in; `loginctl enable-linger $USER` starts it
+  at boot and keeps it running after you log out. The installer tells you when that is not on, and does not turn it
+  on itself.
+
+**The serve-flags file.** Extra arguments for the installed gateway go in a file called `serve-flags`, one argument
+per line: `~/Library/Application Support/odx/serve-flags` on macOS, `~/.config/odx/serve-flags` on Linux. Blank
+lines and lines starting with `#` are skipped. Run `make install` again after editing it. For example:
 
 ```
 --writes
@@ -213,14 +247,14 @@ Without a `--writes` line the installed gateway is read-only, and the installer 
 - `upnp` (UPnP/DLNA renderer) — untested with a real controller.
 
 The player is called "odx". Choose where it plays on the Play page: a wired output
-(an audio device on this Mac, such as the unit's USB input) or the wireless output. Needs ffmpeg, and the `stream`
+(an audio device on this computer, such as the unit's USB input) or the wireless output. Needs ffmpeg, and the `stream`
 class to control it. See [docs/STREAMER.md](docs/STREAMER.md).
 
 **Wireless output.** `--wireless-out` lets the network player send its stream to the unit's own streamer over the
 network instead of a cable. It also needs the `stream` class. Read the safety notes in
 [docs/STREAMER.md](docs/STREAMER.md) first: the unit's streamer changes the unit's volume as it starts.
 
-**Roon extension.** With `--roon on` (the default) odx looks for a Roon Core on the same Mac and registers as a
+**Roon extension.** With `--roon on` (the default) odx looks for a Roon Core on the same computer and registers as a
 read-only extension, so the Play page can show Roon's titles and artwork. Enable "odx" once in Roon › Settings ›
 Extensions. `--roon HOST[:PORT]` names a Core elsewhere; `--roon off` disables it. Tested on one system. See
 [docs/ROON.md](docs/ROON.md).
@@ -230,7 +264,7 @@ over stdin/stdout. Both offer read-only tools by default. `--mcp full` adds writ
 `--writes` allows. `--mcp off` removes the endpoint. See [docs/MCP.md](docs/MCP.md).
 
 **Microphone from a browser.** Browsers allow microphone input only on a secure page. The gateway also listens on
-HTTPS at port 7342 with its own local certificate; on the Mac itself `http://localhost:7341` works too. See
+HTTPS at port 7342 with its own local certificate; on the gateway's computer itself `http://localhost:7341` works too. See
 [docs/GUIDE.md](docs/GUIDE.md), "Measuring".
 
 `odx serve -h` lists every flag.
@@ -255,9 +289,13 @@ HTTPS at port 7342 with its own local certificate; on the Mac itself `http://loc
 
 ## Where the data lives
 
-Measurements, EQ sets, comparisons, calibrations and notes are kept on the Mac in
-`~/Library/Application Support/odx`. Nothing is sent anywhere. Comparisons are stored encrypted with a key odx
-keeps in your login keychain, so macOS may ask you to allow that once.
+Measurements, EQ sets, comparisons, calibrations and notes are kept on the computer odx runs on: in
+`~/Library/Application Support/odx` on macOS, and in `~/.local/share/odx` on Linux (`$XDG_DATA_HOME/odx` if you set
+that). Nothing is sent anywhere.
+
+On macOS, comparisons are stored encrypted with a key odx keeps in your login keychain, so macOS may ask you to
+allow that once. On Linux there is no keychain to keep a key in, so they are stored as a file that only your user
+can read (mode 0600).
 
 ## More documentation
 
@@ -274,9 +312,11 @@ keeps in your login keychain, so macOS may ask you to allow that once.
 ```
 make test        # Go: vet and race tests against recorded fixtures and an in-process fake unit
 make test-web    # UI: Node tests and headless Chrome against a mock gateway (needs Node and Google Chrome)
+make cross       # builds and vets for macOS and Linux, amd64 and arm64, so neither stops compiling
 ```
 
-No test talks to a unit.
+No test talks to a unit. `make cross` compiles and runs nothing; the code for the other system is tested where you
+are, against stand-ins (a fake `ffmpeg`, `aplay` and `systemctl`, and `/proc/asound` files written by hand).
 
 ## Licence
 
